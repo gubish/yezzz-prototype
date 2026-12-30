@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Yezzz! підключення: lo-fi прототип</title>
 <style>
 :root{color-scheme:light;--ink:#2a2a28;--btn:#3a3a38;--txt:#4a4a48;--mut:#686864;--line:#dcdcd9;--soft:#ebebe8;--app:#f4f4f2;--page:#e7e7e4;--mono:"SF Mono",ui-monospace,Menlo,Consolas,monospace}
@@ -91,7 +91,15 @@ fieldset{border:0;margin:0;padding:0}
 .steps li:not(:last-child)::after{content:"";position:absolute;left:13.5px;top:32px;bottom:4px;width:1px;background:#c6c6c2}
 .steps li::before{content:counter(s);width:28px;height:28px;border:1.5px solid #bcbcb8;background:#fff;border-radius:50%;display:grid;place-items:center;font:600 12px/1 var(--mono);color:var(--mut)}
 .steps li.on::before{background:var(--btn);border-color:var(--btn);color:#fff}
-.steps b{display:block;font-size:15.5px;line-height:28px;font-weight:650;color:var(--ink);margin-bottom:-2px}
+.steps li>div>b{display:block;font-size:15.5px;line-height:28px;font-weight:650;color:var(--ink);margin-bottom:-2px}
+.in{display:flex;flex-direction:column;gap:10px;margin-top:10px;color:var(--ink)}
+.in:empty{display:none}.in p{font-size:14px}.in .btn{width:100%;font-size:15.5px}.in .pick{min-height:70px;padding:12px 14px}.in .map{height:120px}
+.state{display:flex;flex-direction:column;gap:8px}.state .big{font-size:28px;line-height:1.12;font-weight:700;letter-spacing:-.025em;text-wrap:balance}
+.state p{font-size:14px;color:var(--txt)}
+.calm .price b{font-size:22px}.calm .first{margin-top:12px;padding-top:10px}
+.item{display:flex;align-items:center;gap:12px;padding:12px 14px}.item>div{flex:1;font-size:13px;color:var(--mut)}.item b{display:block;font-size:15px;color:var(--ink)}
+.item .link{font-size:14px}.item .link::after{content:""}
+.foot:empty{display:none}
 .field{display:flex;flex-direction:column;gap:8px}
 .field label{font-weight:600;font-size:14px;color:var(--txt)}
 .field input{height:56px;border:1.5px solid #8a8a86;border-radius:13px;padding:0 16px;font-size:20px;font-weight:600;width:100%;background:#fff}
@@ -111,6 +119,17 @@ fieldset{border:0;margin:0;padding:0}
 @media(max-width:860px){
  .wrap{flex-direction:column;gap:32px;padding:16px 12px 40px}
  .stage{position:static;order:-1;align-self:center;max-width:100%}.phone{max-width:100%}.side{width:390px;padding:0 8px}
+}
+/* на телефоні: лише застосунок */
+@media (max-width:600px), (pointer:coarse) and (max-height:600px){
+ html,body{height:100%;overflow:hidden;background:var(--app);overscroll-behavior:none}
+ .side,.sys{display:none}
+ .wrap{display:block;min-height:0;padding:0}
+ .stage{position:fixed;inset:0;max-width:none;align-self:stretch;height:100%}
+ .phone{width:100%;height:100%;border:0;border-radius:0;box-shadow:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+ .bar{height:52px}
+ .foot{padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+ .foot:empty{display:none}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -170,64 +189,74 @@ const ICON = {
  key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16 7l3 3"/>'
 };
 const pick = (ic,t,d,act) => `<button class="card pick" type="button" data-act="${act}"><i class="ic">${svg(ICON[ic])}</i><span><b>${t}</b><span>${d}</span></span>${svg('<path d="M9 5l7 7-7 7"/>','ch',18)}</button>`;
-const step = (t,d,on) => `<li${on?' class="on"':''}><span><b>${t}</b>${d}</span></li>`;
+const step = (t,d,on,inner='') => `<li${on?' class="on"':''}><div><b>${t}</b>${d}${inner?`<div class="in">${inner}</div>`:''}</div></li>`;
 const prog = (n,all) => `<div class="prog">Крок ${n} з ${all}<i style="--w:${n/all*100}%"></i></div>`;
 const allow = '<div class="allow"><div><b>15 ГБ</b>інтернету</div><div><b>750 хв</b>по Україні</div><div><b>Безліміт</b>месенджери й соцмережі</div></div>';
-const priceCard = `<section class="card dark" aria-label="Ціна">
- <p class="m" style="margin-bottom:8px">Кожні 30 днів</p>
- <div class="price"><div><b>0 ₴</b><span>якщо купили на суму від [3000 ₴]</span></div><div><b>200 ₴</b><span>якщо купили на меншу суму</span></div></div>
+const NOTE = '[сповіщення й SMS]';
+const statusAt = 'Статус завжди є на головній Yezzz!';
+const late = t => `<p class="m">${t} 0 800 20 20 50</p>`;
+/* 1: стан гостя, 2: умови тарифу */
+const bar = have => `<div class="prog">Уже куплено на [${have} ₴] з [3000 ₴]<i style="--w:${have/30}%"></i></div>`;
+const stateCard = () => {
+ const now = S.enough?'0 ₴':'200 ₴';
+ const [m,big,rest] = S.stage==='active'
+  ? [`Ці 30 днів: ${now}`,'До 0 ₴ купіть ще на [1150 ₴]',bar(1850)+'<p>Якщо встигнете до [дата], наступні 30 днів коштуватимуть 0 ₴. Інакше 200 ₴.</p>']
+  : S.enough
+  ? ['Перші 30 днів','Зараз для вас 0 ₴','<p>Ви вже купили на <b>[3200 ₴]</b> за останні 30 днів. Цього достатньо.</p>']
+  : ['Перші 30 днів','До 0 ₴ купіть ще на [755 ₴]',bar(2245)+'<p>Або підключайтеся зараз за 200 ₴.</p>'];
+ return `<section class="card dark state" aria-label="Ваша ціна"><p class="m">${m}</p><h2 class="big">${big}</h2>${rest}</section>`;
+};
+const priceCard = `<section class="card calm" aria-label="Умови тарифу">
+ <p class="m" style="margin-bottom:8px;font-size:14px">Кожні 30 днів</p>
+ <div class="price"><div><b>0 ₴</b><span>якщо купили на суму від [3000 ₴]</span></div><div><b>200 ₴</b><span>якщо купили на меншу суму</span></div></div>
  <p class="first">Фіксуємо ці умови на 6 місяців</p></section>`;
-const spentCard = () => S.enough
- ? `<section class="card fill sec"><i class="ic">${svg(ICON.bag)}</i><div class="g4"><h2>Для вас одразу 0 ₴</h2><p style="font-size:14px">За останні 30 днів ви купили на <b>[3200 ₴]</b>, а треба від [3000 ₴].</p></div></section>`
- : `<section class="card fill sec"><i class="ic">${svg(ICON.bag)}</i><div class="g4" style="flex:1"><h2 style="font-size:15px;white-space:nowrap;letter-spacing:-.01em">Купіть ще на [755 ₴], і буде 0 ₴</h2><div class="prog" style="color:inherit">[2245 ₴] з [3000 ₴] за останні 30 днів<i style="--w:75%"></i></div><p style="font-size:14px;margin-top:4px">Або підключайтеся зараз за 200 ₴.</p></div></section>`;
 const money = () => (S.enough?'<p>Перші 30 днів: 0 ₴, ви вже купили на [3200 ₴]</p>':'<p>Перші 30 днів: 200 ₴. Або купіть ще на [755 ₴], і буде 0 ₴</p>')+'<p>Далі: 0 ₴ за покупки від [3000 ₴], інакше 200 ₴</p><p>Спишемо: [коли і звідки]</p>';
 const facts = (num,con,extra='') => `<dl class="facts" aria-label="Що зміниться">
  <div><dt>Номер</dt><dd>${num}</dd></div><div><dt>Зв’язок</dt><dd>${con}</dd></div>
  <div><dt>Гроші</dt><dd>${extra}${money()}</dd></div><div><dt>Роумінг</dt><dd>Немає</dd></div></dl>`;
-const help = '<p class="m">Питання? Контактний центр: 0 800 20 20 50</p>';
+const help = '<p class="m">Питання? Контактний центр: 0 800 20 20 50</p>';
 const phoneOk = v => /^380\d{9}$/.test(v.replace(/\D/g,''));
 const fmt = v => { const d=v.replace(/\D/g,''); return ['+'+d.slice(0,3),d.slice(3,5),d.slice(5,8),d.slice(8,10),d.slice(10)].join('\u00a0'); };
 const phoneField = (key,label,hint) => `<div class="field"><label for="phone">${label}</label><input id="phone" data-key="${key}" type="tel" inputmode="tel" autocomplete="off" value="${fmt(S[key])}" aria-describedby="err hint"><p class="err" id="err" role="alert"></p><p class="m" id="hint">${hint}</p></div>`;
 const activeNum = () => fmt(S.path==='second' ? S.newPhone : S.phone);
 
 const WAYS = {
- delivery:{name:'Доставка з продуктами',note:'Пластикова картка',sim:'SIM',cta:'Замовити SIM',wait:'SIM замовлено'},
- shop:{name:'Магазин «Сільпо»',note:'Пластикова картка',sim:'SIM',cta:'Знайти найближче «Сільпо»',wait:'Купіть SIM у «Сільпо»'},
- esim:{name:'eSIM, віртуальна SIM',note:'Ті самі умови, без картки й доставки',sim:'eSIM',cta:'Замовити eSIM',wait:'eSIM готова'}
+ delivery:{name:'Доставка з продуктами',note:'Пластикова картка',sim:'SIM',price:'[ціна]',cta:'Додати SIM у кошик',act:'addCart',wait:'SIM замовлено'},
+ shop:{name:'Магазин «Сільпо»',note:'Пластикова картка',sim:'SIM',price:'[ціна]',cta:'Знайти найближче «Сільпо»',act:'ordered',wait:'Купіть SIM у «Сільпо»'},
+ esim:{name:'eSIM, віртуальна SIM',note:'Купівля на сайті lifecell',sim:'eSIM',price:'[ціна на сайті lifecell]',cta:'Перейти на сайт lifecell',act:'go:site',wait:'eSIM оплачено'}
 };
-const esimSteps = on => `${step('Відкрийте QR-код Yezzz!','[Або кнопка «Встановити» на цьому телефоні]',on)}${step('Додайте eSIM у налаштуваннях','Розділ мобільного зв’язку')}`;
+const esimSteps = on => `${step('Відкрийте лист із QR-кодом на іншому екрані','Ноутбук, планшет або телефон близьких. [Чи можна без другого екрана, уточнюємо]',on)}${step('Відскануйте QR-код цим телефоном','Потрібен інтернет, краще Wi-Fi')}`;
 
 /* r: які правила на ньому діють */
 const SCR = {
  home(){
   const st = {
-   sim:[S.way==='esim'?'eSIM Yezzz! готова':'Чекаємо на SIM Yezzz!', {delivery:'Привеземо разом із продуктами.',shop:'Її можна купити в найближчому «Сільпо».',esim:'Лишилося кілька кроків.'}[S.way],'Продовжити підключення','go:wait'],
-   review:['Перевіряємо заявку','Відповідь: [до 3 робочих днів]. SIM Yezzz! поки не активуйте.','Переглянути статус','go:status'],
-   approved:['Заявку підтверджено','Можна активувати SIM Yezzz!','Активувати SIM','go:approved'],
+   cart:['SIM Yezzz! у кошику','Оформіть замовлення, і привеземо її разом із продуктами.','Продовжити підключення','go:order'],
+   sim:[{delivery:'Веземо вам SIM Yezzz!',shop:'Купіть SIM у «Сільпо»',esim:'eSIM Yezzz! оплачено'}[S.way], {delivery:`[Дата й час]. Надішлемо ${NOTE}, коли кур’єр виїде.`,shop:'Коли SIM буде у вас, продовжте тут.',esim:'QR-код прийде на вашу пошту.'}[S.way],'Продовжити підключення','go:wait'],
+   review:['Перевіряємо заявку',`Відповідь: [до 3 робочих днів]. Надішлемо ${NOTE}. SIM Yezzz! поки не активуйте.`,'Переглянути статус','go:status'],
+   approved:['Заявку підтверджено',`Перенесемо номер [дата й час]. Надішлемо ${NOTE}, коли можна буде активувати SIM.`,'Переглянути статус','go:approved'],
+   ready:['Час активувати SIM Yezzz!','Лишився останній крок.','Активувати SIM','go:ready'],
    rejected:['Номер поки не перенесено','Заявку можна виправити й подати знову.','Подивитися причину','go:rejected']
   }[S.stage];
   if(S.stage==='active') return {bar:'Yezzz!',
    body:h1('Ваш зв’язок Yezzz!')+`<p class="m">${activeNum()}</p>
-   <section class="card dark g10"><h2>До 0 ₴ лишилося купити на [1150 ₴]</h2>
-   <div class="prog" style="--w:62%">Уже куплено на [1850 ₴] з [3000 ₴]<i style="--w:62%"></i></div>
-   <p style="font-size:15px">Якщо встигнете до [дата], наступні 30 днів коштуватимуть 0 ₴. Інакше 200 ₴.</p></section>
-   <section class="card">${allow}</section>`, foot:link('Що входить у тариф','go:tariff','c'),
+  ${stateCard()}${priceCard}<section class="card">${allow}</section>`, foot:link('Що входить у тариф','go:tariff','c'),
    r:[1]};
   if(st) return {bar:'Yezzz!',
-   body:h1(st[0])+`<p class="m">${st[1]}</p>`+priceCard+spentCard(), foot:btn(st[2],st[3]),
+   body:h1(st[0])+`<p class="m">${st[1]}</p>`+stateCard()+priceCard, foot:btn(st[2],st[3]),
    r:[1,2]};
   return {bar:'Yezzz!',
    body:`<div class="g4">${h1(S.enough?'Зв’язок за покупки, які ви й так робите':'Зв’язок за покупки в «Сільпо»')}<p class="m" style="font-size:14px">Мобільний зв’язок від «Сільпо» в мережі lifecell</p></div>`
-   +priceCard+spentCard()+`<section class="card">${allow}<div class="more">${link('Що входить у тариф','go:tariff')}</div></section>`
+   +stateCard()+priceCard+`<section class="card">${allow}<div class="more">${link('Що входить у тариф','go:tariff')}</div></section>`
    +`<section class="card sec"><i class="ic">${svg(ICON.two)}</i><div class="g4"><h2>Не хочете міняти оператора?</h2><p class="m" style="font-size:14px">Візьміть Yezzz! другим номером: запасний інтернет, номер для дитини, батьків чи гаджета. Нинішній номер лишається.</p></div></section>`
    +`<section class="card sec"><i class="ic">${svg(ICON.move)}</i><div class="g4"><h2>Хочете перейти?</h2><p class="m" style="font-size:14px">Свій номер можна забрати із собою.</p></div></section>`
-   +`<section class="card g10"><h2>Як це працює</h2><ol class="steps" style="margin-top:4px">${step('Оберіть спосіб','Другий номер, перехід зі своїм або зміна тарифу, якщо ви вже в lifecell')}${step('Активуйте SIM','Доставимо, купите в «Сільпо» або візьмете eSIM. Абонентам lifecell нова SIM не потрібна')}${step('Купуйте як завжди','Від [3000 ₴] за 30 днів, і наступні 30 днів коштують 0 ₴. Інакше 200 ₴')}</ol></section>`
+   +`<section class="card g10"><h2>Як це працює</h2><ol class="steps" style="margin-top:4px">${step('Оберіть спосіб','Другий номер, перехід зі своїм або зміна тарифу, якщо ви вже в lifecell')}${step('Активуйте SIM','Доставимо, купите в «Сільпо» або візьмете eSIM на сайті lifecell. Абонентам lifecell нова SIM не потрібна')}${step('Купуйте як завжди','Від [3000 ₴] за 30 днів, і наступні 30 днів коштують 0 ₴. Інакше 200 ₴')}</ol></section>`
    +'<p class="m" style="font-size:14px">Роумінгу немає</p>',
    foot:btn('Підключити Yezzz!','go:situation'),
    r:[1,2]};
  },
  help(){ return {bar:'Підтримка',
-  body:h1('Допоможемо підключитися')+`<section class="card g4"><p class="m" style="font-size:14px">Контактний центр</p><p style="font-size:24px;font-weight:700;letter-spacing:-.01em">0 800 20 20 50</p><p class="m" style="font-size:14px">[Години роботи]</p></section><p class="m">Після дзвінка повернетеся на той самий крок.</p>`,
+  body:h1('Допоможемо підключитися')+`<section class="card g4"><p class="m" style="font-size:14px">Контактний центр</p><p style="font-size:24px;font-weight:700;letter-spacing:-.01em">0 800 20 20 50</p><p class="m" style="font-size:14px">[Години роботи]</p></section><p class="m">Після дзвінка повернетеся на той самий крок.</p>`,
   foot:btn('Зателефонувати','call'), r:[]}; },
  tariff(){ return {bar:'Що входить у тариф',
   body:h1('Що ви отримуєте на 30 днів')+`<ul class="rows"><li>Інтернет<b>15 ГБ</b></li><li>Дзвінки на всі номери по Україні<b>750 хв</b></li><li>Месенджери й соцмережі<b>Безліміт</b></li><li>Застосунки «Сільпо», LOKO, Банк Власний Рахунок, Банк Восток<b>Безліміт</b></li><li>Роумінг<b>Немає</b></li></ul>`,
@@ -236,18 +265,35 @@ const SCR = {
   body:h1('Як хочете користуватися Yezzz!?')+`<div class="g10">${pick('move','Перейти зі своїм номером','Номер той самий, зміниться SIM','path:own')}${pick('two','Взяти другий номер','Нинішній номер і оператор лишаться','path:second')}${pick('swap','Я вже в lifecell','Номер і SIM лишаться, зміниться тариф','path:lifecell')}</div>`,
   foot:link('Уже маю SIM Yezzz!','haveSim','c'), r:[2]}; },
  simcheck(){ return {bar:'Зі своїм номером',
-  body:h1('Номер лишиться вашим')+`<ol class="steps">${step('SIM Yezzz!','Потрібна до заявки',1)}${step('Заявка','Номер і BankID або КЕП')}${step('Підтвердження','[До 3 робочих днів]')}${step('Активація SIM','Перерва у зв’язку кілька хвилин')}</ol><h2>SIM Yezzz! уже у вас?</h2><div class="g10">${pick('bag','Ще немає','Картка або eSIM','go:order')}${pick('sim','Є, не активована','Можна одразу подавати заявку','hasOwn')}</div>`,
-  foot:'<p class="m">Уже активували SIM? [Правило уточнюємо.] Зателефонуйте: 0 800 20 20 50</p>', r:[]}; },
- order(){ const own=S.path==='own', w=WAYS[S.way]; return {bar:own?'Зі своїм номером':'Другий номер',
-  body:h1('Де взяти SIM Yezzz!')+`<fieldset class="card ways" aria-label="Спосіб отримання">${Object.entries(WAYS).map(([k,x])=>`<label class="radio"><input type="radio" name="way" value="${k}"${k===S.way?' checked':''}><span>${x.name}<small>${x.note}</small></span></label>`).join('')}</fieldset>`
-  +(S.way==='esim'?`<p class="m" style="font-size:14px">Перевірте телефон: наберіть *#06#. Якщо є рядок EID, він підтримує eSIM.</p>`:'')
-  +(own?facts('Нинішній. Перенесемо після заявки','Перерва кілька хвилин лише під час перенесення',`<p>${w.sim}: [ціна]</p>`):facts('Нинішній лишається, Yezzz! буде ще одним','Без перерви: нинішня SIM працює далі',`<p>${w.sim}: [ціна]</p>`)),
-  foot:btn(w.cta,'ordered'), r:[1,3]}; },
- wait(){ const own=S.path==='own', e=S.way==='esim', w=WAYS[S.way]; return {bar:'Підключення', home:1,
-  body:h1(w.wait)+(S.way==='delivery'?'<p class="m">Привеземо [дата й час].</p>':e?'<p class="m">[QR-код чекатиме на головній Yezzz!]</p>':'<div class="card map"><span>[Мапа магазинів]</span></div>')
-  +(own?`<ol class="steps">${e?step('Отримайте eSIM','Поки не встановлюйте її'):step('Отримайте SIM','Поки не активуйте її',1)}${step('Подайте заявку','Близько 5 хвилин',e)}${step(e?'Встановіть eSIM':'Активуйте SIM','Після підтвердження')}</ol>`
-   :`<ol class="steps">${e?step('Отримайте eSIM','Нинішня SIM працює як завжди'):step('Отримайте SIM','Нинішня SIM працює як завжди',1)}${step(e?'Встановіть eSIM':'Активуйте SIM',e?'За QR-кодом':'Дзвінок на 111',e)}${step('Додайте номер','Щоб покупки зараховувалися')}</ol>`),
-  foot:btn(e?(own?'Подати заявку':'Встановити eSIM'):'SIM уже в мене',own?'go:number':'go:activate'), r:[]}; },
+  body:h1('Номер лишиться вашим')+`<ol class="steps">${step('SIM Yezzz!','Потрібна до заявки. Вона вже у вас?',1,pick('bag','Ще немає','Картка або eSIM','go:order')+pick('sim','Є, не активована','Можна одразу подавати заявку','hasOwn'))}${step('Заявка','Номер і BankID або КЕП, близько 5 хвилин')}${step('Підтвердження',`[До 3 робочих днів]. Надішлемо ${NOTE}`)}${step('Активація SIM','Перерва у зв’язку кілька хвилин')}</ol>`,
+  foot:'<p class="m">Уже активували SIM? [Правило уточнюємо.] Зателефонуйте: 0 800 20 20 50</p>', r:[]}; },
+ order(){ const own=S.path==='own', w=WAYS[S.way], inCart=S.way==='delivery'&&S.stage==='cart';
+  const ways=`<fieldset class="card ways" aria-label="Спосіб отримання">${Object.entries(WAYS).map(([k,x])=>`<label class="radio"><input type="radio" name="way" value="${k}"${k===S.way?' checked':''}><span>${x.name}<small>${x.note}</small></span></label>`).join('')}</fieldset>`;
+  const item=`<section class="card item" aria-live="polite"><i class="ic">${svg(ICON.sim)}</i><div><b>SIM Yezzz!</b>${inCart?'У кошику, 1 шт.':'[ціна]'}</div>${inCart?link('Прибрати','dropCart'):''}</section>`;
+  const simPrice=S.way==='delivery'?'':`<p>${w.sim}: ${w.price}</p>`;
+  const bar=own?'Зі своїм номером':'Другий номер';
+  if(inCart) return {bar, home:1,
+   body:h1('SIM у кошику')+ways+item+`<ol class="steps">${step('Оформіть замовлення','Разом із продуктами, коли вам зручно. SIM чекатиме в кошику',1)}${step('Отримайте SIM',`Надішлемо ${NOTE}, коли кур’єр виїде`)}${step(own?'Подайте заявку':'Активуйте SIM','Нагадаємо на головній Yezzz!')}</ol><div class="proto">Лише для прототипу: кошик у застосунку вже є<div>${link('Замовлення оформлено','ordered')}</div></div>`,
+   foot:btn('На головну','home'), r:[]};
+  return {bar, body:h1('Де взяти SIM Yezzz!')+ways
+  +(S.way==='esim'?`<p class="m" style="font-size:13px">Оплата на сайті, QR-код прийде на пошту. Потім поверніться сюди. Перевірте телефон: наберіть *#06#. Якщо є рядок EID, eSIM підтримується.</p>`:S.way==='delivery'?item:'')
+  +(own?facts('Нинішній. Перенесемо після заявки','Перерва кілька хвилин лише під час перенесення',simPrice):facts('Нинішній лишається, Yezzz! буде ще одним','Без перерви: нинішня SIM працює далі',simPrice)),
+  foot:btn(w.cta,w.act), r:[1,3]}; },
+ site(){ return {bar:'Сайт lifecell',
+  body:h1('Тут відкриється сайт lifecell')+`<p class="m">Він відкриється в браузері, поза застосунком «Сільпо».</p><ol class="steps">${step('Оберіть стартовий пакет з eSIM','[Чи має він одразу тариф Yezzz!, уточнюємо]',1)}${step('Вкажіть пошту й оплатіть','QR-код прийде листом одразу після оплати')}${step('Поверніться в «Сільпо»','Продовжите підключення на головній Yezzz!')}</ol>${S.path==='own'?'<p class="m">[Чи підходить ця eSIM для перенесення свого номера, уточнюємо]</p>':''}<div class="proto">Лише для прототипу: сайт lifecell не відкриваємо<div>${link('eSIM оплачено, повернутися','ordered')}</div></div>`,
+  foot:'', r:[]}; },
+ wait(){ const own=S.path==='own', e=S.way==='esim', w=WAYS[S.way];
+  const next=btn(e?'QR-код уже в мене':'SIM уже в мене',own?'go:number':'go:activate');
+  const keep=own?(e?'Поки не скануйте його.':'Поки не активуйте її.'):'Нинішня SIM працює як завжди.';
+  const first={
+   delivery:['Отримайте SIM',`Привеземо [дата й час]. ${keep}`,`<p>Надішлемо ${NOTE}, коли кур’єр виїде.</p>`+next+late('SIM не приїхала вчасно?')],
+   shop:['Купіть SIM',keep,'<div class="card map"><span>[Мапа магазинів]</span></div>'+next],
+   esim:['Знайдіть лист від lifecell',`QR-код прийде на пошту, яку ви вказали на сайті. ${keep}`,next+late('Листа немає? Перевірте спам або зателефонуйте:')]
+  }[S.way];
+  return {bar:'Підключення', home:1,
+  body:h1(w.wait)+`<ol class="steps">${step(first[0],first[1],1,first[2])}${own?step('Подайте заявку','Близько 5 хвилин')+step('Дочекайтеся підтвердження',`[До 3 робочих днів]. Надішлемо ${NOTE}`)+step(e?'Встановіть eSIM':'Активуйте SIM','Перерва у зв’язку кілька хвилин')
+   :step(e?'Встановіть eSIM':'Активуйте SIM',e?'За QR-кодом із листа':'Дзвінок на 111')+step('Додайте номер','Щоб покупки зараховувалися')}</ol><p class="m">${statusAt}</p>`,
+  foot:'', r:[]}; },
  number(){ const lc=S.path==='lifecell'; return {bar:lc?'Я вже в lifecell':'Заявка',
   body:prog(1,3)+h1(lc?'Ваш номер lifecell':'Який номер переносимо?')+phoneField('phone','Номер телефону',lc?'Нова SIM не потрібна. Тариф ще не змінюємо.':'Поки нічого не надсилаємо. SIM Yezzz! не активуйте до підтвердження.'),
   foot:btn('Далі',lc?'go:change':'go:identify'), r:[]}; },
@@ -256,17 +302,20 @@ const SCR = {
   foot:'<p class="m">Далі ви перевірите заявку перед надсиланням.</p>', r:[]}; },
  review(){ return {bar:'Заявка',
   body:prog(3,3)+h1('Перевірте заявку')+`<p class="m">Заявник: [ім’я з BankID або КЕП]</p>`+facts(`Лишиться ваш: ${fmt(S.phone)}`,'Перерва кілька хвилин під час перенесення')
-  +'<section class="card fill g4"><h2>Не активуйте SIM до підтвердження</h2><p style="font-size:14px">Відповідь: [до 3 робочих днів]. Напишемо, коли буде можна.</p></section>',
+  +'<section class="card fill g4"><h2>Не активуйте SIM до підтвердження</h2><p style="font-size:14px">Відповідь: [до 3 робочих днів]. Надішлемо ${NOTE}.</p></section>',
   foot:btn('Надіслати заявку','submit'), r:[1,3]}; },
  status(){ return {bar:'Статус заявки', home:1,
-  body:h1('Заявку надіслано')+`<ol class="steps">${step('Заявка в нас',fmt(S.phone))}${step('Перевіряємо','[До 3 робочих днів]',1)}${step('Активуєте SIM','Надішлемо сповіщення')}</ol><section class="card fill g4"><h2>Поки нічого не робіть</h2><p style="font-size:14px">Нинішня SIM працює. SIM Yezzz! не активуйте.</p></section><div class="proto">Лише для прототипу: яка відповідь прийшла?<div>${link('Підтверджено','approve')}${link('Відхилено','reject')}</div></div>`,
+  body:h1('Заявку надіслано')+`<ol class="steps">${step('Заявка в нас',fmt(S.phone))}${step('Перевіряємо','[До 3 робочих днів]',1,`<section class="card fill g4"><h2>Ми самі вам напишемо</h2><p>Надішлемо ${NOTE} на нинішній номер, щойно буде відповідь. ${statusAt}</p></section><p>Нинішня SIM працює. ${S.way==='esim'?'eSIM поки не встановлюйте':'SIM Yezzz! поки не активуйте'}.</p>`+late('Немає відповіді за [3 робочі дні]?'))}${step('Перенесення номера','Дату й час скажемо у відповіді')}${step(S.way==='esim'?'Встановите eSIM':'Активуєте SIM','Перерва у зв’язку кілька хвилин')}</ol><div class="proto">Лише для прототипу: яка відповідь прийшла?<div>${link('Підтверджено','approve')}${link('Відхилено','reject')}</div></div>`,
   foot:btn('На головну','home'), r:[]}; },
  rejected(){ return {bar:'Заявка', home:1,
   body:h1('Поки не вдалося перенести номер')+`<section class="card dark g4"><h2>[Причина відмови]</h2><p style="font-size:15px">[Що саме виправити.]</p></section><div class="g4"><h2>Ваш номер у безпеці</h2><p class="m">${fmt(S.phone)} лишається в нинішнього оператора.</p></div><div class="g4"><h2>SIM Yezzz! ще знадобиться</h2><p class="m">Не активуйте її до нової відповіді.</p></div>${help}`,
   foot:btn('Виправити заявку','go:number'), r:[]}; },
- approved(){ return {bar:'Активація', home:1,
-  body:h1(`Заявку підтверджено. ${S.way==='esim'?'Встановіть eSIM':'Активуйте SIM'}`)+`<ol class="steps">${step('Дочекайтеся перенесення','[Дата й час]',1)}${S.way==='esim'?esimSteps():step('Вставте SIM Yezzz!','Стару вже можна вийняти')+step('Зателефонуйте на 111','Дзвінок активує SIM')}</ol><h2>Що зміниться</h2>`+facts(`Лишиться ваш: ${fmt(S.phone)}`,'Перерва кілька хвилин'),
-  foot:btn(S.way==='esim'?'eSIM встановлено':'SIM активовано','done'), r:[1,3]}; },
+ approved(){ const e=S.way==='esim'; return {bar:'Статус заявки', home:1,
+  body:h1('Заявку підтверджено')+`<ol class="steps">${step('Заявка в нас',fmt(S.phone))}${step('Перевірили','Номер можна переносити')}${step('Переносимо номер','[Дата й час]',1,`<section class="card fill g4"><h2>Ми самі вам напишемо</h2><p>Надішлемо ${NOTE}, коли можна буде ${e?'встановити eSIM':'активувати SIM'}. ${statusAt}</p></section><p>До того нинішня SIM працює.</p>`+late('Не написали вчасно?'))}${step(e?'Встановите eSIM':'Активуєте SIM','Перерва у зв’язку кілька хвилин')}</ol><div class="proto">Лише для прототипу: настав час перенесення<div>${link('Сповіщення прийшло','ready')}</div></div>`,
+  foot:btn('На головну','home'), r:[]}; },
+ ready(){ const e=S.way==='esim'; return {bar:'Активація', home:1,
+  body:h1(e?'Встановіть eSIM Yezzz!':'Активуйте SIM Yezzz!')+`<ol class="steps">${e?esimSteps(1):step('Вставте SIM Yezzz!','Стару вже можна вийняти',1)+step('Зателефонуйте на 111','Дзвінок активує SIM')}</ol><h2>Що зміниться</h2>`+facts(`Лишиться ваш: ${fmt(S.phone)}`,'Перерва кілька хвилин'),
+  foot:btn(e?'eSIM встановлено':'SIM активовано','done'), r:[1,3]}; },
  activate(){ return {bar:'Другий номер',
   body:h1(S.way==='esim'?'Встановіть eSIM Yezzz!':'Активуйте SIM Yezzz!')+`<ol class="steps">${S.way==='esim'?esimSteps(1):step('Вставте SIM','У телефон, де можна прийняти SMS',1)+step('Зателефонуйте на 111','Дзвінок активує SIM')}</ol><h2>Що зміниться</h2>`+facts('Нинішній лишається, Yezzz! буде ще одним','Без перерви: нинішня SIM працює далі'),
   foot:btn(S.way==='esim'?'eSIM встановлено':'SIM активовано','go:addnum'), r:[1,3]}; },
@@ -277,7 +326,7 @@ const SCR = {
   body:prog(2,3)+h1('Перейти на тариф Yezzz!?')+'<p class="m">SIM та сама. Нинішній тариф [припинить діяти після підтвердження].</p>'+facts(`Лишиться ваш: ${fmt(S.phone)}`,'[Чи буде перерва, уточнюємо]')+`<section class="card">${allow}</section>`,
   foot:btn('Отримати код','go:code'), r:[1,3]}; },
  code(){ const lc=S.path==='lifecell'; return {bar:lc?'Я вже в lifecell':'Другий номер',
-  body:(lc?prog(3,3):'')+h1('Введіть код із SMS')+`<p class="m">Надіслали на ${activeNum()}</p><div class="field"><label for="code">Код</label><input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="4"></div><div class="proto" style="padding-bottom:8px">Лише для прототипу: підійдуть будь-які 4 цифри</div>`,
+  body:(lc?prog(3,3):'')+h1('Введіть код із SMS')+`<p class="m">Надіслали на ${activeNum()}</p><div class="field"><label for="code">Код</label><input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="4"></div><div class="proto" style="padding-bottom:8px">Лише для прототипу: підійдуть будь-які 4 цифри</div><p class="m">Код не прийшов? Надішлемо ще раз через [30 секунд].</p>`,
   foot:btn(lc?'Підтвердити зміну тарифу':'Додати номер','done',true), r:[]}; },
  done(){ return {bar:'Yezzz!',
   body:h1(S.path==='second'?'Готово: у вас є другий номер':S.path==='own'?'Готово: ваш номер у Yezzz!':'Готово: тариф змінено')+`<section class="card g10"><h2>${activeNum()}</h2>${allow}</section><div class="g4"><h2>${S.enough?'Перші 30 днів: 0 ₴':'Перші 30 днів: 200 ₴'}</h2><p class="m" style="font-size:14px">${S.enough?'Ви вже купили на [3200 ₴].':'Щоб далі було 0 ₴, купіть на суму від [3000 ₴].'}</p></div>${priceCard}<p class="m">Скільки лишилося купити до 0 ₴, видно на головній Yezzz!</p>`,
@@ -294,7 +343,10 @@ function render(focus=true){
  document.querySelectorAll('[data-r]').forEach(e=>e.classList.toggle('on',v.r.includes(+e.dataset.r)));
  if(focus) $('#body h1').focus({preventScroll:true});
 }
-function go(scr){ S.hist.push(S.scr); S.scr = scr; render(); }
+function go(scr){ S.hist.push(S.scr); S.scr = scr; render(); mark(); }
+/* системний жест «назад» повертає на попередній екран, а не закриває прототип */
+function mark(){ try{ history.pushState({y:1},''); }catch(e){} }
+addEventListener('popstate',()=>{ if(S.scr==='home') return; SCR[S.scr]().home ? ACT.home() : ACT.back(); });
 function root(scr){ S.hist = []; S.scr = scr; render(); }
 const ACT = {
  back(){ S.scr = S.hist.pop() || 'home'; render(); },
@@ -304,7 +356,10 @@ const ACT = {
  path(p){ S.path = p; go({own:'simcheck',second:'order',lifecell:'number'}[p]); },
  hasOwn(){ S.way='delivery'; go('number'); },
  haveSim(){ S.path='second'; S.way='delivery'; go('activate'); },
+ addCart(){ S.stage='cart'; S.hist=[]; render(); },
+ dropCart(){ S.stage='none'; S.hist=['home']; render(); },
  ordered(){ S.stage='sim'; root('wait'); },
+ ready(){ S.stage='ready'; root('ready'); },
  submit(){ S.stage='review'; root('status'); },
  approve(){ S.stage='approved'; root('approved'); },
  reject(){ S.stage='rejected'; root('rejected'); },
@@ -323,8 +378,10 @@ document.addEventListener('input',e=>{
  if(t.name==='way'){ S.way=t.value; render(false); $('[name=way]:checked').focus(); }
 });
 document.addEventListener('keydown',e=>{ if(e.key==='Enter' && e.target.matches('.field input') && !$('#main').disabled) $('#main').click(); });
-function fit(){ $('#stage').style.zoom = innerWidth>860 ? Math.max(.75,Math.min(1,(innerHeight-56)/844)) : 1; }
-addEventListener('resize',fit); fit(); render(false);
+function fit(){ $('#stage').style.zoom = innerWidth>860 && !matchMedia('(pointer:coarse) and (max-height:600px)').matches ? Math.max(.75,Math.min(1,(innerHeight-56)/844)) : 1; }
+addEventListener('resize',fit); fit();
+/* ?buy=0 відкриває стан «покупок замало» */
+if(new URLSearchParams(location.search).get('buy')==='0') S.enough = false; render(false);
 </script>
 </body>
 </html>
