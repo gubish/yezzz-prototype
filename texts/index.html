@@ -409,6 +409,13 @@ t-t.sel{box-shadow:0 0 0 3px #8a8a86!important;border-radius:4px}
 .log s{color:var(--mut)}.log p{overflow-wrap:anywhere}.log .tip{margin-bottom:3px}
 .log button{border:0;background:none;padding:6px 12px 6px 0;font-size:13px;font-weight:600;color:var(--txt);cursor:pointer;text-decoration:underline}
 .agree{font-size:14px;color:var(--mut);margin:10px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:6px}
+[hidden]{display:none!important}
+.wrap>.side:first-child{align-self:flex-start;padding-top:28px}
+.sw.off{visibility:hidden}
+.tog{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:48px;border:0;background:none;padding:0;font-size:16px;font-weight:650;color:var(--ink);cursor:pointer;text-align:left}
+.tog i{flex:none;width:50px;height:30px;border-radius:15px;background:#b4b4af;position:relative;transition:background .15s}
+.tog i::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .15s}
+.tog[aria-checked=true] i{background:var(--btn)}.tog[aria-checked=true] i::after{transform:translateX(20px)}
 #small{display:none}
 @media(max-width:1060px){.wrap{flex-wrap:wrap}.ed{position:static;max-height:none}}
 @media (max-width:600px), (pointer:coarse) and (max-height:600px){#small{display:block;position:fixed;inset:0;z-index:5;background:var(--app);padding:80px 24px;font-size:18px}}
@@ -453,16 +460,17 @@ function units(root){
  return out;
 }
 /* де який текст трапляється */
-const WHERE=new Map(), keep=S;
+const WHERE=new Map(), keep=S, html=[];
 P.forEach((p,i)=>[true,false].forEach(e=>{
- S={...S0(),...p.o,enough:e,scr:p.scr};const v=SCR[p.scr](),d=el('<div></div>');d.innerHTML=`<div><span>${v.bar}</span></div>${v.body}<div>${v.foot}</div>`+(p.o.err?'<p>Після +380 має бути 9 цифр</p>':'');
+ S={...S0(),...p.o,enough:e,scr:p.scr};const v=SCR[p.scr](),d=el('<div></div>');html.push(v.body+v.foot);d.innerHTML=`<div><span>${v.bar}</span></div>${v.body}<div>${v.foot}</div>`+(p.o.err?'<p>Після +380 має бути 9 цифр</p>':'');
  units(d).forEach(t=>{const k=ORIG.get(t).text;WHERE.has(k)||WHERE.set(k,new Set());WHERE.get(k).add(i)});
 }));
 S=keep;
+P.forEach((p,i)=>p.buy=html[2*i]!==html[2*i+1]);
 
 const KEY='yezzz-texts-fb4730e';let E=[];try{E=JSON.parse(localStorage.getItem(KEY))||[]}catch(e){}
 let saved=true;const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(E));saved=true}catch(e){saved=false}};
-let edit=true, old=false, cur=0, sel=null;
+let edit=false, old=false, cur=0, sel=null;
 const find=(was,scr)=>E.find(x=>x.was===was&&x.only===scr)||E.find(x=>x.was===was&&!x.only);
 const norm=s=>s.replace(/\s+/g,' ').trim().replace(/ ₴/g,'\u00a0₴').replace(/['ʼ]/g,'’');
 function put(t){
@@ -472,7 +480,7 @@ function put(t){
   if(b){const i=text.indexOf(b),s=document.createElement('b');s.textContent=b;t.append(text.slice(0,i),s,text.slice(i+b.length))}else t.textContent=text;
   t.dataset.v=text;
  }
- t.classList.toggle('new',!!e&&!old&&e.now!==e.was);t.classList.toggle('can',edit);t.classList.toggle('sel',!!sel&&edit&&sel.was===o.text);
+ t.classList.toggle('new',edit&&!!e&&!old&&e.now!==e.was);t.classList.toggle('can',edit);t.classList.toggle('sel',!!sel&&edit&&sel.was===o.text);
  if(edit){t.tabIndex=0;t.setAttribute('role','button')}else{t.removeAttribute('tabindex');t.removeAttribute('role')}
 }
 const phone=$('.phone');
@@ -493,18 +501,17 @@ const label=i=>P[i].g+' / '+P[i].n;
 
 const left=$('.side');left.innerHTML=`<header><p class="name">Yezzz!</p><p class="sub">Тексти підключення</p></header>
 <section class="nav g10"><div><label for="scr">Екран <span id="n"></span></label><select id="scr">${[...new Set(P.map(p=>p.g))].map(g=>`<optgroup label="${g}">${P.map((p,i)=>p.g===g?`<option value="${i}">${p.n}</option>`:'').join('')}</optgroup>`).join('')}</select></div>
-<div class="row"><button class="b2" id="prev" type="button">‹ Попередній</button><button class="b2" id="next" type="button">Наступний ›</button></div></section>
-<section class="g10"><div class="row" role="group" aria-label="Режим"><button class="b2" id="mE" type="button">Правити тексти</button><button class="b2" id="mW" type="button">Клацати прототип</button></div>
-<div class="sw" role="group" aria-label="Покупки гостя"><span class="tip">Покупки гостя</span><button type="button" data-act="buy:1">Достатньо</button><button type="button" data-act="buy:0">Замало</button></div></section>
+<div class="row"><button class="b2" id="prev" type="button">‹ Попередній</button><button class="b2" id="next" type="button">Наступний ›</button></div>
+<div class="sw" id="buy" role="group" aria-label="Покупки гостя"><span class="tip">Покупки гостя</span><button type="button" data-act="buy:1">Достатньо</button><button type="button" data-act="buy:0">Замало</button></div></section>
 <section class="note"><h2 class="lab">Головне питання гостя</h2><p class="job" style="font-size:17px">Чи тут вигідніше і чи не буде мороки?</p></section>
-<section class="note"><h2 class="lab">Домовленості</h2><ul class="agree"><li>[Дужки] лишаються: це змінні або непідтверджені дані.</li><li>Поруч із 0 ₴ завжди є умова і 200 ₴.</li><li>Перед замовленням, заявкою й активацією сказано про номер, перерву у зв’язку, гроші й роумінг.</li></ul></section>`;
-const right=el(`<aside class="side ed" aria-label="Правки"><section class="box" id="form"></section><section><div class="row" style="justify-content:space-between"><h2 id="cnt"></h2><button class="b2" id="cmp" type="button">Показати старі</button></div><ol class="log" id="log" style="margin-top:10px"></ol></section><section class="g10"><button class="b2 pri" id="copy" type="button" style="min-height:46px">Скопіювати зміни</button><p class="tip" id="msg" role="status"></p><textarea id="out" rows="8" readonly hidden aria-label="Список змін"></textarea></section></aside>`);
+<section class="note" id="agree"><h2 class="lab">Домовленості</h2><ul class="agree"><li>[Дужки] лишаються: це змінні або непідтверджені дані.</li><li>Поруч із 0 ₴ завжди є умова і 200 ₴.</li><li>Перед замовленням, заявкою й активацією сказано про номер, перерву у зв’язку, гроші й роумінг.</li></ul></section>`;
+const right=el(`<aside class="side ed" aria-label="Правки"><button class="tog" id="tog" type="button" role="switch">Правити тексти<i></i></button><section class="box" id="form"></section><section id="chg"><div class="row" style="justify-content:space-between"><h2 id="cnt"></h2><button class="b2" id="cmp" type="button">Показати старі</button></div><ol class="log" id="log" style="margin-top:10px"></ol></section><section class="g10" id="exp"><button class="b2 pri" id="copy" type="button" style="min-height:46px">Скопіювати зміни</button><p class="tip" id="msg" role="status"></p><textarea id="out" rows="8" readonly hidden aria-label="Список змін"></textarea></section></aside>`);
 $('.wrap').append(right);
 
 const br=s=>(s.match(/\[[^\]]*\]/g)||[]).sort().join(' ');
 function form(){
  const f=$('#form');
- if(!sel){f.innerHTML=`<h2>${edit?'Клацніть на текст у телефоні':'Зараз прототип працює як застосунок'}</h2><p class="tip">${edit?'Зміни видно одразу. Вони зберігаються в цьому браузері.':'Щоб правити, натисніть «Правити тексти».'}</p>`;return}
+ if(!sel){f.innerHTML='<h2>Клацніть на текст у телефоні</h2><p class="tip">Зміни видно одразу. Вони зберігаються в цьому браузері.</p>';return}
  const e=find(sel.was,S.scr),others=[...(WHERE.get(sel.was)||[])],scr=new Set(others.map(i=>P[i].scr));
  f.innerHTML=`<div><p class="tip">Було</p><p class="was">${esc(sel.was)}</p></div>
  <div><label for="now">Стало</label><textarea id="now" rows="3">${esc(e?e.now:sel.was)}</textarea><p class="tip" id="len"></p></div>
@@ -534,7 +541,7 @@ function list(){
  $('#msg').textContent=saved?'':'Браузер не зберігає зміни. Скопіюйте їх, перш ніж закрити сторінку.';$('#out').hidden=true;
 }
 function side(){
- $('#scr').value=cur;$('#n').textContent=`${cur+1} з ${P.length}`;$('#mE').setAttribute('aria-pressed',edit);$('#mW').setAttribute('aria-pressed',!edit);
+ $('#scr').value=cur;$('#n').textContent=`${cur+1} з ${P.length}`;$('#tog').setAttribute('aria-checked',edit);['#form','#chg','#exp','#agree'].forEach(q=>$(q).hidden=!edit);$('#buy').classList.toggle('off',!P[cur].buy);
  document.querySelectorAll('[data-act^=buy]').forEach(e=>e.setAttribute('aria-pressed',S.enough===(e.dataset.act==='buy:1')));
  form();list();
 }
@@ -548,7 +555,7 @@ window.addEventListener('click',e=>{
 phone.addEventListener('keydown',e=>{if(edit&&e.target.matches('t-t')&&(e.key==='Enter'||e.key===' ')){e.preventDefault();e.stopPropagation();pickText(e.target)}},true);
 left.addEventListener('click',e=>{if(e.target.closest('[data-act^=buy]'))setTimeout(()=>{sel=null;if(P[cur].o.err)open(cur);paint();side()})});
 $('#scr').onchange=e=>{sel=null;open(+e.target.value)};$('#prev').onclick=()=>{sel=null;open(cur-1)};$('#next').onclick=()=>{sel=null;open(cur+1)};
-const mode=v=>{edit=v;sel=null;paint();side()};$('#mE').onclick=()=>mode(true);$('#mW').onclick=()=>mode(false);
+$('#tog').onclick=()=>{edit=!edit;old=false;sel=null;paint();side()};
 $('#cmp').onclick=()=>{old=!old;sel=null;paint();side()};
 $('#log').onclick=e=>{const b=e.target.closest('button');if(!b)return;const x=E[b.dataset.go??b.dataset.del];
  if(b.dataset.del){E=E.filter(y=>y!==x);sel=null;save();paint();side();return}
