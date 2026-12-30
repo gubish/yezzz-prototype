@@ -1,0 +1,567 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Yezzz! підключення: lo-fi прототип</title>
+<style>
+:root{color-scheme:light;--ink:#2a2a28;--btn:#3a3a38;--txt:#4a4a48;--mut:#686864;--line:#dcdcd9;--soft:#ebebe8;--app:#f4f4f2;--page:#e7e7e4;--mono:"SF Mono",ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,ol,ul,dl,dd{margin:0;padding:0}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--mut);outline-offset:3px}
+.wrap{min-height:100vh;display:flex;justify-content:center;align-items:center;gap:64px;padding:28px 32px}
+.stage{position:sticky;top:28px;flex:none;align-self:flex-start}
+
+/* текст зліва */
+.side{width:330px;max-width:100%;display:flex;flex-direction:column;gap:32px}
+.name{font-size:30px;line-height:1.15;font-weight:700;letter-spacing:-.02em}
+.sub{font-size:14px;color:var(--mut);margin-top:4px}
+.note{border-left:2px solid #cbcbc6;padding:2px 0 2px 16px}
+.lab{font:600 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+.job{font-size:20px;line-height:1.42;color:var(--txt);margin-top:12px;text-wrap:pretty}
+.rules{list-style:none;display:flex;flex-direction:column;gap:16px;margin-top:16px}
+.rules li{display:grid;grid-template-columns:22px 1fr;gap:8px;font-size:14px;line-height:1.48;color:var(--mut);transition:color .2s}
+.rules span{font:600 12px/20px var(--mono)}
+.rules h3{font-size:14px;line-height:1.48;font-weight:650;color:inherit}
+.rules li.on{color:var(--txt)}.rules li.on h3,.rules li.on span{color:var(--ink)}
+.legend{font-size:13px;color:var(--mut);display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+.legend b{font:600 11px/1 var(--mono);background:#f4f4f2;border:1px solid #d2d2ce;border-radius:5px;padding:4px 6px;margin-right:8px;color:var(--txt)}
+.sw{display:flex;align-items:center;gap:6px}.sw span{margin-right:6px}
+.sw button{border:1px solid #c6c6c2;background:none;border-radius:9px;min-height:36px;padding:0 12px;font-size:13px;color:var(--ink);cursor:pointer}
+.sw button[aria-pressed=true]{background:var(--btn);border-color:var(--btn);color:#fff;font-weight:600}
+.reset{border:1px solid #c6c6c2;background:none;border-radius:9px;min-height:40px;padding:0 14px;font-size:13px;font-weight:600;color:var(--ink);cursor:pointer}
+.reset:hover{background:#f4f4f2}
+
+/* телефон */
+.phone{width:390px;height:844px;background:var(--app);border:10px solid #111110;border-radius:48px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 26px 70px rgba(0,0,0,.24)}
+.sys{height:44px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:4px 26px 0;font-size:14px;font-weight:600}
+.sys svg{display:block}
+.bar{height:44px;flex:none;display:flex;align-items:center;padding:0 8px;font-size:15px;font-weight:600;color:var(--txt)}
+.back{width:44px;height:44px;border:0;background:none;cursor:pointer;display:grid;place-items:center;margin-left:-4px;border-radius:12px}
+.bar .sup{margin:0 2px 0 auto}
+.bar span:first-child{padding-left:10px}
+.body{flex:1;min-height:0;overflow-y:auto;padding:4px 18px 10px;display:flex;flex-direction:column;gap:16px;scrollbar-width:none}
+.foot{flex:none;padding:12px 18px 22px;display:flex;flex-direction:column;gap:6px;background:#fff;border-top:1px solid var(--line)}
+.body h1{font-size:25px;line-height:1.18;font-weight:700;letter-spacing:-.02em;outline:0;text-wrap:balance}
+.body h2{font-size:16px;line-height:1.3;font-weight:650}
+.m{color:var(--mut);font-size:15px}
+.g4{display:flex;flex-direction:column;gap:5px}.g10{display:flex;flex-direction:column;gap:10px}
+.btn{min-height:52px;border-radius:13px;border:0;background:var(--btn);color:#fff;font-weight:650;padding:8px 16px;cursor:pointer;transition:background .15s,transform .1s}
+.btn:hover{background:#222220}.btn:active{transform:scale(.985)}
+.btn:disabled{background:#e3e3e0;color:var(--mut);cursor:not-allowed;transform:none}
+.link{min-height:44px;border:0;background:none;padding:0;cursor:pointer;font-size:15px;font-weight:600;color:var(--txt);text-align:left}
+.link::after{content:" ›"}.link:hover{color:var(--ink)}
+.link.c{text-align:center}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px}
+.dark{border:1.5px solid var(--btn)}
+.fill{background:var(--soft);border-color:transparent}
+.price{display:grid;grid-template-columns:1.12fr 1fr}
+.price>div{display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:1.35;color:var(--txt)}
+.price>div:first-child{padding-right:8px}
+.price>div+div{border-left:1px solid var(--line);padding-left:16px}
+.price b{font-size:42px;line-height:1;font-weight:700;letter-spacing:-.03em;white-space:nowrap;color:var(--ink)}
+.first{border-top:1px solid var(--line);margin-top:14px;padding-top:12px;font-size:14px;color:var(--txt)}
+.allow{display:flex;gap:12px;font-size:13px;line-height:1.3;color:var(--mut)}
+.allow div{flex:1}.allow b{display:block;font-size:17px;letter-spacing:-.01em;color:var(--ink);margin-bottom:1px}
+.more{border-top:1px solid var(--line);margin:10px 0 -14px}
+.pick{width:100%;display:flex;align-items:center;gap:12px;text-align:left;cursor:pointer;min-height:80px;transition:border-color .15s}
+.pick:hover{border-color:var(--btn)}
+.pick>span{flex:1}
+.pick b{display:block;font-size:15.5px;font-weight:650}.pick span span{color:var(--mut);font-size:14px;line-height:1.35;display:block;margin-top:1px}
+.pick svg{flex:none}.pick .ch{color:#9a9a96}
+.ic{width:42px;height:42px;border-radius:12px;background:var(--soft);display:grid;place-items:center;flex:none;color:var(--btn)}
+.fill .ic{background:#fff}
+.sec{display:flex;gap:14px;align-items:flex-start}
+.radio{display:flex;align-items:center;gap:12px;cursor:pointer;min-height:56px;padding:10px 16px;font-size:15px;font-weight:600}
+.radio input{appearance:none;width:22px;height:22px;margin:0;border:1.5px solid #8a8a86;border-radius:50%;flex:none;background:#fff}
+.radio input:checked{border:7px solid var(--btn)}
+fieldset{border:0;margin:0;padding:0}
+.ways{border:1px solid var(--line);padding:0 16px}
+.ways .radio{padding:8px 0}.ways .radio+.radio{border-top:1px solid var(--line)}
+.radio small{display:block;font-size:13px;font-weight:400;color:var(--mut)}
+.facts{background:#fff;border:1.5px solid var(--btn);border-radius:16px;padding:3px 16px}
+.facts div{display:grid;grid-template-columns:74px 1fr;gap:10px;padding:11px 0;font-size:14px;line-height:1.4}
+.facts div+div{border-top:1px solid var(--line)}
+.facts dt{color:var(--mut)}.facts dd{color:var(--ink)}.facts p+p{margin-top:4px}
+.steps{list-style:none;display:flex;flex-direction:column;counter-reset:s}
+.steps li{position:relative;display:grid;grid-template-columns:28px 1fr;gap:12px;padding-bottom:14px;counter-increment:s;font-size:14px;line-height:1.35;color:var(--mut)}
+.steps li:last-child{padding-bottom:0}
+.steps li:not(:last-child)::after{content:"";position:absolute;left:13.5px;top:32px;bottom:4px;width:1px;background:#c6c6c2}
+.steps li::before{content:counter(s);width:28px;height:28px;border:1.5px solid #bcbcb8;background:#fff;border-radius:50%;display:grid;place-items:center;font:600 12px/1 var(--mono);color:var(--mut)}
+.steps li.on::before{background:var(--btn);border-color:var(--btn);color:#fff}
+.steps li>div>b{display:block;font-size:15.5px;line-height:28px;font-weight:650;color:var(--ink);margin-bottom:-2px}
+.in{display:flex;flex-direction:column;gap:10px;margin-top:10px;color:var(--ink)}
+.in:empty{display:none}.in p{font-size:14px}.in .btn{width:100%;font-size:15.5px}.in .pick{min-height:70px;padding:12px 14px}.in .map{height:120px}
+.state{display:flex;flex-direction:column;gap:8px}.state .big{font-size:28px;line-height:1.12;font-weight:700;letter-spacing:-.025em;text-wrap:balance}
+.state p{font-size:14px;color:var(--txt)}
+.calm .price b{font-size:22px}.calm .first{margin-top:12px;padding-top:10px}
+.item{display:flex;align-items:center;gap:12px;padding:12px 14px}.item>div{flex:1;font-size:13px;color:var(--mut)}.item b{display:block;font-size:15px;color:var(--ink)}
+.item .link{font-size:14px}.item .link::after{content:""}
+.foot:empty{display:none}
+.field{display:flex;flex-direction:column;gap:8px}
+.field label{font-weight:600;font-size:14px;color:var(--txt)}
+.field input{height:56px;border:1.5px solid #8a8a86;border-radius:13px;padding:0 16px;font-size:20px;font-weight:600;width:100%;background:#fff}
+.field input:focus{border-color:var(--btn);outline:3px solid #d4d4d0;outline-offset:0}
+#code{font-family:var(--mono);letter-spacing:.5em}
+.err{font-size:14px;font-weight:600;min-height:20px}
+.prog{font-size:13px;color:var(--mut)}
+.prog i{display:block;height:5px;border-radius:3px;margin-top:8px;background:#dcdcd9;overflow:hidden}
+.prog i::before{content:"";display:block;height:100%;border-radius:3px;width:var(--w);background:var(--btn)}
+.proto{border:1px dashed #9a9a96;border-radius:14px;padding:10px 16px 2px;font-size:13px;color:var(--mut)}
+.proto div{display:flex;gap:22px}.proto .link{color:var(--ink)}
+.rows{list-style:none;background:#fff;border:1px solid var(--line);border-radius:16px;padding:2px 16px;font-size:15px}
+.rows li{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:12px 0}.rows li+li{border-top:1px solid var(--line)}
+.rows b{white-space:nowrap}
+.map{height:190px;display:grid;place-items:center;color:var(--mut);font-size:14px;background:repeating-linear-gradient(35deg,transparent 0 34px,#dededa 34px 37px),repeating-linear-gradient(-50deg,transparent 0 46px,#dededa 46px 49px),var(--soft)}
+.map span{background:#fff;border-radius:8px;padding:6px 10px}
+@media(max-width:860px){
+ .wrap{flex-direction:column;gap:32px;padding:16px 12px 40px}
+ .stage{position:static;order:-1;align-self:center;max-width:100%}.phone{max-width:100%}.side{width:390px;padding:0 8px}
+}
+/* на телефоні: лише застосунок */
+@media (max-width:600px), (pointer:coarse) and (max-height:600px){
+ html,body{height:100%;overflow:hidden;background:var(--app);overscroll-behavior:none}
+ .side,.sys{display:none}
+ .wrap{display:block;min-height:0;padding:0}
+ .stage{position:fixed;inset:0;max-width:none;align-self:stretch;height:100%}
+ .phone{width:100%;height:100%;border:0;border-radius:0;box-shadow:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+ .bar{height:52px}
+ .foot{padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+ .foot:empty{display:none}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <aside class="side">
+    <header>
+      <p class="name">Yezzz!</p>
+      <p class="sub">Підключення зв’язку, lo-fi прототип</p>
+    </header>
+    <section class="note">
+      <h2 class="lab">Головне питання гостя</h2>
+      <p class="job">Чи тут вигідніше і чи не буде мороки?</p>
+    </section>
+    <section class="note">
+      <h2 class="lab">Правила інтерфейсу</h2>
+      <ol class="rules">
+        <li data-r="1"><span>01</span><div><h3>Поруч із 0 ₴ завжди видно умову і 200 ₴</h3>Заборонено ховати їх за прокруткою чи на іншому екрані. Те саме для слова «безкоштовно».</div></li>
+        <li data-r="2"><span>02</span><div><h3>На головній одне рішення: підключатися чи ні</h3>До підключення там заборонені перемикачі, поля вводу й друга головна кнопка. Номер і SIM обирають далі.</div></li>
+        <li data-r="3"><span>03</span><div><h3>Що зміниться, видно ще до натискання</h3>Заборонено замовляти SIM, надсилати заявку чи активувати SIM, якщо на екрані не сказано про номер, перерву у зв’язку, гроші й роумінг.</div></li>
+      </ol>
+    </section>
+    <div class="legend">
+      <div class="sw" role="group" aria-label="Покупки гостя"><span>Покупки гостя</span><button type="button" data-act="buy:1">Достатньо</button><button type="button" data-act="buy:0">Замало</button></div>
+      <p><b>[…]</b>Змінна або ще не підтверджено</p>
+      <button class="reset" type="button" data-act="reset">Почати спочатку</button>
+    </div>
+  </aside>
+
+  <div class="stage" id="stage">
+    <main class="phone" aria-label="Прототип застосунку">
+      <div class="sys" aria-hidden="true"><span>9:41</span><svg width="70" height="12" viewBox="0 0 70 12" fill="currentColor"><rect y="7" width="3" height="5" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="1" width="3" height="11" rx="1"/><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M26 5a8.5 8.5 0 0 1 12 0M28.3 7.6a5.2 5.2 0 0 1 7.4 0"/><rect x="46.5" y=".7" width="22" height="10.6" rx="3"/></g><circle cx="32" cy="10.4" r="1.2"/><rect x="49" y="3" width="12" height="6" rx="1"/></svg></div>
+      <div class="bar" id="bar"></div>
+      <div class="body" id="body"></div>
+      <div class="foot" id="foot"></div>
+    </main>
+  </div>
+</div>
+
+<script>
+const S0 = () => ({scr:'home', hist:[], stage:'none', path:'own', way:'delivery', phone:'+380 00 555 01 23', newPhone:'+380 00 555 04 56', enough:true});
+let S = S0();
+
+const btn = (t,act,dis) => `<button class="btn" type="button" data-act="${act}" id="main"${dis?' disabled':''}>${t}</button>`;
+const link = (t,act,c='') => `<button class="link ${c}" type="button" data-act="${act}">${t}</button>`;
+const h1 = t => `<h1 tabindex="-1">${t}</h1>`;
+const svg = (d,c='',s=22) => `<svg class="${c}" aria-hidden="true" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const ICON = {
+ move:'<path d="M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4"/>',
+ two:'<rect x="3" y="3" width="11" height="15" rx="2.5"/><path d="M17.5 6.5h1a2.5 2.5 0 0 1 2.5 2.5v9.500a2.500 2.500 0 0 1-2.500 2.500H12a2.500 2.500 0 0 1-2.300-1.500M7.500 14.500h2"/>',
+ swap:'<path d="M20 11a8 8 0 0 0-14-4.500L4 9M4 4v5h5M4 13a8 8 0 0 0 14 4.500L20 15M20 20v-5h-5"/>',
+ sim:'<path d="M6 3h8l5 5v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a1 1 0 0 1 1-1z"/><rect x="8.500" y="11" width="7" height="6" rx="1"/>',
+ bag:'<path d="M5 8h14l-1 13H6zM9 8V7a3 3 0 0 1 6 0v1"/>',
+ bank:'<path d="M3 10l9-6 9 6zM5 10v8M10 10v8M14 10v8M19 10v8M3 20h18"/>',
+ help:'<path d="M4 14v-2a8 8 0 0 1 16 0v2M4 14h3v5H5.5A1.5 1.5 0 0 1 4 17.5zM20 14h-3v5h1.5a1.5 1.5 0 0 0 1.5-1.5zM18.5 19c0 1.500-1.500 2.500-4 2.500"/>',
+ key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16 7l3 3"/>'
+};
+const pick = (ic,t,d,act) => `<button class="card pick" type="button" data-act="${act}"><i class="ic">${svg(ICON[ic])}</i><span><b>${t}</b><span>${d}</span></span>${svg('<path d="M9 5l7 7-7 7"/>','ch',18)}</button>`;
+const step = (t,d,on,inner='') => `<li${on?' class="on"':''}><div><b>${t}</b>${d}${inner?`<div class="in">${inner}</div>`:''}</div></li>`;
+const prog = (n,all) => `<div class="prog">Крок ${n} з ${all}<i style="--w:${n/all*100}%"></i></div>`;
+const allow = '<div class="allow"><div><b>15 ГБ</b>інтернету</div><div><b>750 хв</b>по Україні</div><div><b>Безліміт</b>месенджери й соцмережі</div></div>';
+const NOTE = '[сповіщення й SMS]';
+const statusAt = 'Статус завжди є на головній Yezzz!';
+const late = t => `<p class="m">${t} 0 800 20 20 50</p>`;
+/* 1: стан гостя, 2: умови тарифу */
+const bar = have => `<div class="prog">Уже куплено на [${have} ₴] з [3000 ₴]<i style="--w:${have/30}%"></i></div>`;
+const stateCard = () => {
+ const now = S.enough?'0 ₴':'200 ₴';
+ const [m,big,rest] = S.stage==='active'
+  ? [`Ці 30 днів: ${now}`,'До 0 ₴ купіть ще на [1150 ₴]',bar(1850)+'<p>Якщо встигнете до [дата], наступні 30 днів коштуватимуть 0 ₴. Інакше 200 ₴.</p>']
+  : S.enough
+  ? ['Перші 30 днів','Зараз для вас 0 ₴','<p>Ви вже купили на <b>[3200 ₴]</b> за останні 30 днів. Цього достатньо.</p>']
+  : ['Перші 30 днів','До 0 ₴ купіть ще на [755 ₴]',bar(2245)+'<p>Або підключайтеся зараз за 200 ₴.</p>'];
+ return `<section class="card dark state" aria-label="Ваша ціна"><p class="m">${m}</p><h2 class="big">${big}</h2>${rest}</section>`;
+};
+const priceCard = `<section class="card calm" aria-label="Умови тарифу">
+ <p class="m" style="margin-bottom:8px;font-size:14px">Кожні 30 днів</p>
+ <div class="price"><div><b>0 ₴</b><span>якщо купили на суму від [3000 ₴]</span></div><div><b>200 ₴</b><span>якщо купили на меншу суму</span></div></div>
+ <p class="first">Фіксуємо ці умови на 6 місяців</p></section>`;
+const money = () => (S.enough?'<p>Перші 30 днів: 0 ₴, ви вже купили на [3200 ₴]</p>':'<p>Перші 30 днів: 200 ₴. Або купіть ще на [755 ₴], і буде 0 ₴</p>')+'<p>Далі: 0 ₴ за покупки від [3000 ₴], інакше 200 ₴</p><p>Спишемо: [коли і звідки]</p>';
+const facts = (num,con,extra='') => `<dl class="facts" aria-label="Що зміниться">
+ <div><dt>Номер</dt><dd>${num}</dd></div><div><dt>Зв’язок</dt><dd>${con}</dd></div>
+ <div><dt>Гроші</dt><dd>${extra}${money()}</dd></div><div><dt>Роумінг</dt><dd>Немає</dd></div></dl>`;
+const help = '<p class="m">Питання? Контактний центр: 0 800 20 20 50</p>';
+const phoneOk = v => /^380\d{9}$/.test(v.replace(/\D/g,''));
+const fmt = v => { const d=v.replace(/\D/g,''); return ['+'+d.slice(0,3),d.slice(3,5),d.slice(5,8),d.slice(8,10),d.slice(10)].join('\u00a0'); };
+const phoneField = (key,label,hint) => `<div class="field"><label for="phone">${label}</label><input id="phone" data-key="${key}" type="tel" inputmode="tel" autocomplete="off" value="${fmt(S[key])}" aria-describedby="err hint"><p class="err" id="err" role="alert"></p><p class="m" id="hint">${hint}</p></div>`;
+const activeNum = () => fmt(S.path==='second' ? S.newPhone : S.phone);
+
+const WAYS = {
+ delivery:{name:'Доставка з продуктами',note:'Пластикова картка',sim:'SIM',price:'[ціна]',cta:'Додати SIM у кошик',act:'addCart',wait:'SIM замовлено'},
+ shop:{name:'Магазин «Сільпо»',note:'Пластикова картка',sim:'SIM',price:'[ціна]',cta:'Знайти найближче «Сільпо»',act:'ordered',wait:'Купіть SIM у «Сільпо»'},
+ esim:{name:'eSIM, віртуальна SIM',note:'Купівля на сайті lifecell',sim:'eSIM',price:'[ціна на сайті lifecell]',cta:'Перейти на сайт lifecell',act:'go:site',wait:'eSIM оплачено'}
+};
+const esimSteps = on => `${step('Відкрийте лист із QR-кодом на іншому екрані','Ноутбук, планшет або телефон близьких. [Чи можна без другого екрана, уточнюємо]',on)}${step('Відскануйте QR-код цим телефоном','Потрібен інтернет, краще Wi-Fi')}`;
+
+/* r: які правила на ньому діють */
+const SCR = {
+ home(){
+  const st = {
+   cart:['SIM Yezzz! у кошику','Оформіть замовлення, і привеземо її разом із продуктами.','Продовжити підключення','go:order'],
+   sim:[{delivery:'Веземо вам SIM Yezzz!',shop:'Купіть SIM у «Сільпо»',esim:'eSIM Yezzz! оплачено'}[S.way], {delivery:`[Дата й час]. Надішлемо ${NOTE}, коли кур’єр виїде.`,shop:'Коли SIM буде у вас, продовжте тут.',esim:'QR-код прийде на вашу пошту.'}[S.way],'Продовжити підключення','go:wait'],
+   review:['Перевіряємо заявку',`Відповідь: [до 3 робочих днів]. Надішлемо ${NOTE}. SIM Yezzz! поки не активуйте.`,'Переглянути статус','go:status'],
+   approved:['Заявку підтверджено',`Перенесемо номер [дата й час]. Надішлемо ${NOTE}, коли можна буде активувати SIM.`,'Переглянути статус','go:approved'],
+   ready:['Час активувати SIM Yezzz!','Лишився останній крок.','Активувати SIM','go:ready'],
+   rejected:['Номер поки не перенесено','Заявку можна виправити й подати знову.','Подивитися причину','go:rejected']
+  }[S.stage];
+  if(S.stage==='active') return {bar:'Yezzz!',
+   body:h1('Ваш зв’язок Yezzz!')+`<p class="m">${activeNum()}</p>
+  ${stateCard()}${priceCard}<section class="card">${allow}</section>`, foot:link('Що входить у тариф','go:tariff','c'),
+   r:[1]};
+  if(st) return {bar:'Yezzz!',
+   body:h1(st[0])+`<p class="m">${st[1]}</p>`+stateCard()+priceCard, foot:btn(st[2],st[3]),
+   r:[1,2]};
+  return {bar:'Yezzz!',
+   body:`<div class="g4">${h1(S.enough?'Зв’язок за покупки, які ви й так робите':'Зв’язок за покупки в «Сільпо»')}<p class="m" style="font-size:14px">Мобільний зв’язок від «Сільпо» в мережі lifecell</p></div>`
+   +stateCard()+priceCard+`<section class="card">${allow}<div class="more">${link('Що входить у тариф','go:tariff')}</div></section>`
+   +`<section class="card sec"><i class="ic">${svg(ICON.two)}</i><div class="g4"><h2>Не хочете міняти оператора?</h2><p class="m" style="font-size:14px">Візьміть Yezzz! другим номером: запасний інтернет, номер для дитини, батьків чи гаджета. Нинішній номер лишається.</p></div></section>`
+   +`<section class="card sec"><i class="ic">${svg(ICON.move)}</i><div class="g4"><h2>Хочете перейти?</h2><p class="m" style="font-size:14px">Свій номер можна забрати із собою.</p></div></section>`
+   +`<section class="card g10"><h2>Як це працює</h2><ol class="steps" style="margin-top:4px">${step('Оберіть спосіб','Другий номер, перехід зі своїм або зміна тарифу, якщо ви вже в lifecell')}${step('Активуйте SIM','Доставимо, купите в «Сільпо» або візьмете eSIM на сайті lifecell. Абонентам lifecell нова SIM не потрібна')}${step('Купуйте як завжди','Від [3000 ₴] за 30 днів, і наступні 30 днів коштують 0 ₴. Інакше 200 ₴')}</ol></section>`
+   +'<p class="m" style="font-size:14px">Роумінгу немає</p>',
+   foot:btn('Підключити Yezzz!','go:situation'),
+   r:[1,2]};
+ },
+ help(){ return {bar:'Підтримка',
+  body:h1('Допоможемо підключитися')+`<section class="card g4"><p class="m" style="font-size:14px">Контактний центр</p><p style="font-size:24px;font-weight:700;letter-spacing:-.01em">0 800 20 20 50</p><p class="m" style="font-size:14px">[Години роботи]</p></section><p class="m">Після дзвінка повернетеся на той самий крок.</p>`,
+  foot:btn('Зателефонувати','call'), r:[]}; },
+ tariff(){ return {bar:'Що входить у тариф',
+  body:h1('Що ви отримуєте на 30 днів')+`<ul class="rows"><li>Інтернет<b>15 ГБ</b></li><li>Дзвінки на всі номери по Україні<b>750 хв</b></li><li>Месенджери й соцмережі<b>Безліміт</b></li><li>Застосунки «Сільпо», LOKO, Банк Власний Рахунок, Банк Восток<b>Безліміт</b></li><li>Роумінг<b>Немає</b></li></ul>`,
+  foot:btn('Зрозуміло','back'), r:[]}; },
+ situation(){ return {bar:'Підключення',
+  body:h1('Як хочете користуватися Yezzz!?')+`<div class="g10">${pick('move','Перейти зі своїм номером','Номер той самий, зміниться SIM','path:own')}${pick('two','Взяти другий номер','Нинішній номер і оператор лишаться','path:second')}${pick('swap','Я вже в lifecell','Номер і SIM лишаться, зміниться тариф','path:lifecell')}</div>`,
+  foot:link('Уже маю SIM Yezzz!','haveSim','c'), r:[2]}; },
+ simcheck(){ return {bar:'Зі своїм номером',
+  body:h1('Номер лишиться вашим')+`<ol class="steps">${step('SIM Yezzz!','Потрібна до заявки. Вона вже у вас?',1,pick('bag','Ще немає','Картка або eSIM','go:order')+pick('sim','Є, не активована','Можна одразу подавати заявку','hasOwn'))}${step('Заявка','Номер і BankID або КЕП, близько 5 хвилин')}${step('Підтвердження',`[До 3 робочих днів]. Надішлемо ${NOTE}`)}${step('Активація SIM','Перерва у зв’язку кілька хвилин')}</ol>`,
+  foot:'<p class="m">Уже активували SIM? [Правило уточнюємо.] Зателефонуйте: 0 800 20 20 50</p>', r:[]}; },
+ order(){ const own=S.path==='own', w=WAYS[S.way], inCart=S.way==='delivery'&&S.stage==='cart';
+  const ways=`<fieldset class="card ways" aria-label="Спосіб отримання">${Object.entries(WAYS).map(([k,x])=>`<label class="radio"><input type="radio" name="way" value="${k}"${k===S.way?' checked':''}><span>${x.name}<small>${x.note}</small></span></label>`).join('')}</fieldset>`;
+  const item=`<section class="card item" aria-live="polite"><i class="ic">${svg(ICON.sim)}</i><div><b>SIM Yezzz!</b>${inCart?'У кошику, 1 шт.':'[ціна]'}</div>${inCart?link('Прибрати','dropCart'):''}</section>`;
+  const simPrice=S.way==='delivery'?'':`<p>${w.sim}: ${w.price}</p>`;
+  const bar=own?'Зі своїм номером':'Другий номер';
+  if(inCart) return {bar, home:1,
+   body:h1('SIM у кошику')+ways+item+`<ol class="steps">${step('Оформіть замовлення','Разом із продуктами, коли вам зручно. SIM чекатиме в кошику',1)}${step('Отримайте SIM',`Надішлемо ${NOTE}, коли кур’єр виїде`)}${step(own?'Подайте заявку':'Активуйте SIM','Нагадаємо на головній Yezzz!')}</ol><div class="proto">Лише для прототипу: кошик у застосунку вже є<div>${link('Замовлення оформлено','ordered')}</div></div>`,
+   foot:btn('На головну','home'), r:[]};
+  return {bar, body:h1('Де взяти SIM Yezzz!')+ways
+  +(S.way==='esim'?`<p class="m" style="font-size:13px">Оплата на сайті, QR-код прийде на пошту. Потім поверніться сюди. Перевірте телефон: наберіть *#06#. Якщо є рядок EID, eSIM підтримується.</p>`:S.way==='delivery'?item:'')
+  +(own?facts('Нинішній. Перенесемо після заявки','Перерва кілька хвилин лише під час перенесення',simPrice):facts('Нинішній лишається, Yezzz! буде ще одним','Без перерви: нинішня SIM працює далі',simPrice)),
+  foot:btn(w.cta,w.act), r:[1,3]}; },
+ site(){ return {bar:'Сайт lifecell',
+  body:h1('Тут відкриється сайт lifecell')+`<p class="m">Він відкриється в браузері, поза застосунком «Сільпо».</p><ol class="steps">${step('Оберіть стартовий пакет з eSIM','[Чи має він одразу тариф Yezzz!, уточнюємо]',1)}${step('Вкажіть пошту й оплатіть','QR-код прийде листом одразу після оплати')}${step('Поверніться в «Сільпо»','Продовжите підключення на головній Yezzz!')}</ol>${S.path==='own'?'<p class="m">[Чи підходить ця eSIM для перенесення свого номера, уточнюємо]</p>':''}<div class="proto">Лише для прототипу: сайт lifecell не відкриваємо<div>${link('eSIM оплачено, повернутися','ordered')}</div></div>`,
+  foot:'', r:[]}; },
+ wait(){ const own=S.path==='own', e=S.way==='esim', w=WAYS[S.way];
+  const next=btn(e?'QR-код уже в мене':'SIM уже в мене',own?'go:number':'go:activate');
+  const keep=own?(e?'Поки не скануйте його.':'Поки не активуйте її.'):'Нинішня SIM працює як завжди.';
+  const first={
+   delivery:['Отримайте SIM',`Привеземо [дата й час]. ${keep}`,`<p>Надішлемо ${NOTE}, коли кур’єр виїде.</p>`+next+late('SIM не приїхала вчасно?')],
+   shop:['Купіть SIM',keep,'<div class="card map"><span>[Мапа магазинів]</span></div>'+next],
+   esim:['Знайдіть лист від lifecell',`QR-код прийде на пошту, яку ви вказали на сайті. ${keep}`,next+late('Листа немає? Перевірте спам або зателефонуйте:')]
+  }[S.way];
+  return {bar:'Підключення', home:1,
+  body:h1(w.wait)+`<ol class="steps">${step(first[0],first[1],1,first[2])}${own?step('Подайте заявку','Близько 5 хвилин')+step('Дочекайтеся підтвердження',`[До 3 робочих днів]. Надішлемо ${NOTE}`)+step(e?'Встановіть eSIM':'Активуйте SIM','Перерва у зв’язку кілька хвилин')
+   :step(e?'Встановіть eSIM':'Активуйте SIM',e?'За QR-кодом із листа':'Дзвінок на 111')+step('Додайте номер','Щоб покупки зараховувалися')}</ol><p class="m">${statusAt}</p>`,
+  foot:'', r:[]}; },
+ number(){ const lc=S.path==='lifecell'; return {bar:lc?'Я вже в lifecell':'Заявка',
+  body:prog(1,3)+h1(lc?'Ваш номер lifecell':'Який номер переносимо?')+phoneField('phone','Номер телефону',lc?'Нова SIM не потрібна. Тариф ще не змінюємо.':'Поки нічого не надсилаємо. SIM Yezzz! не активуйте до підтвердження.'),
+  foot:btn('Далі',lc?'go:change':'go:identify'), r:[]}; },
+ identify(){ return {bar:'Заявка',
+  body:prog(2,3)+h1('Підтвердьте, що номер ваш')+'<p class="m">Так ніхто не перенесе його без вас.</p><div class="g10">'+pick('bank','BankID','Через застосунок вашого банку','go:review')+pick('key','КЕП','Кваліфікований електронний підпис','go:review')+'</div>',
+  foot:'<p class="m">Далі ви перевірите заявку перед надсиланням.</p>', r:[]}; },
+ review(){ return {bar:'Заявка',
+  body:prog(3,3)+h1('Перевірте заявку')+`<p class="m">Заявник: [ім’я з BankID або КЕП]</p>`+facts(`Лишиться ваш: ${fmt(S.phone)}`,'Перерва кілька хвилин під час перенесення')
+  +'<section class="card fill g4"><h2>Не активуйте SIM до підтвердження</h2><p style="font-size:14px">Відповідь: [до 3 робочих днів]. Надішлемо ${NOTE}.</p></section>',
+  foot:btn('Надіслати заявку','submit'), r:[1,3]}; },
+ status(){ return {bar:'Статус заявки', home:1,
+  body:h1('Заявку надіслано')+`<ol class="steps">${step('Заявка в нас',fmt(S.phone))}${step('Перевіряємо','[До 3 робочих днів]',1,`<section class="card fill g4"><h2>Ми самі вам напишемо</h2><p>Надішлемо ${NOTE} на нинішній номер, щойно буде відповідь. ${statusAt}</p></section><p>Нинішня SIM працює. ${S.way==='esim'?'eSIM поки не встановлюйте':'SIM Yezzz! поки не активуйте'}.</p>`+late('Немає відповіді за [3 робочі дні]?'))}${step('Перенесення номера','Дату й час скажемо у відповіді')}${step(S.way==='esim'?'Встановите eSIM':'Активуєте SIM','Перерва у зв’язку кілька хвилин')}</ol><div class="proto">Лише для прототипу: яка відповідь прийшла?<div>${link('Підтверджено','approve')}${link('Відхилено','reject')}</div></div>`,
+  foot:btn('На головну','home'), r:[]}; },
+ rejected(){ return {bar:'Заявка', home:1,
+  body:h1('Поки не вдалося перенести номер')+`<section class="card dark g4"><h2>[Причина відмови]</h2><p style="font-size:15px">[Що саме виправити.]</p></section><div class="g4"><h2>Ваш номер у безпеці</h2><p class="m">${fmt(S.phone)} лишається в нинішнього оператора.</p></div><div class="g4"><h2>SIM Yezzz! ще знадобиться</h2><p class="m">Не активуйте її до нової відповіді.</p></div>${help}`,
+  foot:btn('Виправити заявку','go:number'), r:[]}; },
+ approved(){ const e=S.way==='esim'; return {bar:'Статус заявки', home:1,
+  body:h1('Заявку підтверджено')+`<ol class="steps">${step('Заявка в нас',fmt(S.phone))}${step('Перевірили','Номер можна переносити')}${step('Переносимо номер','[Дата й час]',1,`<section class="card fill g4"><h2>Ми самі вам напишемо</h2><p>Надішлемо ${NOTE}, коли можна буде ${e?'встановити eSIM':'активувати SIM'}. ${statusAt}</p></section><p>До того нинішня SIM працює.</p>`+late('Не написали вчасно?'))}${step(e?'Встановите eSIM':'Активуєте SIM','Перерва у зв’язку кілька хвилин')}</ol><div class="proto">Лише для прототипу: настав час перенесення<div>${link('Сповіщення прийшло','ready')}</div></div>`,
+  foot:btn('На головну','home'), r:[]}; },
+ ready(){ const e=S.way==='esim'; return {bar:'Активація', home:1,
+  body:h1(e?'Встановіть eSIM Yezzz!':'Активуйте SIM Yezzz!')+`<ol class="steps">${e?esimSteps(1):step('Вставте SIM Yezzz!','Стару вже можна вийняти',1)+step('Зателефонуйте на 111','Дзвінок активує SIM')}</ol><h2>Що зміниться</h2>`+facts(`Лишиться ваш: ${fmt(S.phone)}`,'Перерва кілька хвилин'),
+  foot:btn(e?'eSIM встановлено':'SIM активовано','done'), r:[1,3]}; },
+ activate(){ return {bar:'Другий номер',
+  body:h1(S.way==='esim'?'Встановіть eSIM Yezzz!':'Активуйте SIM Yezzz!')+`<ol class="steps">${S.way==='esim'?esimSteps(1):step('Вставте SIM','У телефон, де можна прийняти SMS',1)+step('Зателефонуйте на 111','Дзвінок активує SIM')}</ol><h2>Що зміниться</h2>`+facts('Нинішній лишається, Yezzz! буде ще одним','Без перерви: нинішня SIM працює далі'),
+  foot:btn(S.way==='esim'?'eSIM встановлено':'SIM активовано','go:addnum'), r:[1,3]}; },
+ addnum(){ return {bar:'Другий номер',
+  body:h1('Додайте номер Yezzz!')+'<p class="m">Так ваші покупки зараховуватимуться до умови тарифу.</p>'+phoneField('newPhone','Номер із SIM Yezzz!','Надішлемо SMS із кодом на цей номер.'),
+  foot:btn('Отримати код','go:code'), r:[]}; },
+ change(){ return {bar:'Я вже в lifecell',
+  body:prog(2,3)+h1('Перейти на тариф Yezzz!?')+'<p class="m">SIM та сама. Нинішній тариф [припинить діяти після підтвердження].</p>'+facts(`Лишиться ваш: ${fmt(S.phone)}`,'[Чи буде перерва, уточнюємо]')+`<section class="card">${allow}</section>`,
+  foot:btn('Отримати код','go:code'), r:[1,3]}; },
+ code(){ const lc=S.path==='lifecell'; return {bar:lc?'Я вже в lifecell':'Другий номер',
+  body:(lc?prog(3,3):'')+h1('Введіть код із SMS')+`<p class="m">Надіслали на ${activeNum()}</p><div class="field"><label for="code">Код</label><input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="4"></div><div class="proto" style="padding-bottom:8px">Лише для прототипу: підійдуть будь-які 4 цифри</div><p class="m">Код не прийшов? Надішлемо ще раз через [30 секунд].</p>`,
+  foot:btn(lc?'Підтвердити зміну тарифу':'Додати номер','done',true), r:[]}; },
+ done(){ return {bar:'Yezzz!',
+  body:h1(S.path==='second'?'Готово: у вас є другий номер':S.path==='own'?'Готово: ваш номер у Yezzz!':'Готово: тариф змінено')+`<section class="card g10"><h2>${activeNum()}</h2>${allow}</section><div class="g4"><h2>${S.enough?'Перші 30 днів: 0 ₴':'Перші 30 днів: 200 ₴'}</h2><p class="m" style="font-size:14px">${S.enough?'Ви вже купили на [3200 ₴].':'Щоб далі було 0 ₴, купіть на суму від [3000 ₴].'}</p></div>${priceCard}<p class="m">Скільки лишилося купити до 0 ₴, видно на головній Yezzz!</p>`,
+  foot:btn('На головну','home'), r:[1]}; }
+};
+
+const $ = s => document.querySelector(s);
+function render(focus=true){
+ const v = SCR[S.scr]();
+ const canBack = S.hist.length || v.home;
+ $('#bar').innerHTML = (canBack?`<button class="back" type="button" data-act="${v.home?'home':'back'}" aria-label="Назад"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 4l-8 8 8 8"/></svg></button>`:'')+`<span>${v.bar}</span>`+(S.scr==='help'?'':`<button class="back sup" type="button" data-act="go:help" aria-label="Підтримка">${svg(ICON.help)}</button>`);
+ $('#body').innerHTML = v.body; $('#foot').innerHTML = v.foot; $('#body').scrollTop = 0;
+ document.querySelectorAll('[data-act^=buy]').forEach(e=>e.setAttribute('aria-pressed',S.enough===(e.dataset.act==='buy:1')));
+ document.querySelectorAll('[data-r]').forEach(e=>e.classList.toggle('on',v.r.includes(+e.dataset.r)));
+ if(focus) $('#body h1').focus({preventScroll:true});
+}
+function go(scr){ S.hist.push(S.scr); S.scr = scr; render(); mark(); }
+/* системний жест «назад» повертає на попередній екран, а не закриває прототип */
+function mark(){ try{ history.pushState({y:1},''); }catch(e){} }
+addEventListener('popstate',()=>{ if(S.scr==='home') return; SCR[S.scr]().home ? ACT.home() : ACT.back(); });
+function root(scr){ S.hist = []; S.scr = scr; render(); }
+const ACT = {
+ back(){ S.scr = S.hist.pop() || 'home'; render(); },
+ home(){ root('home'); },
+ reset(){ S = {...S0(), enough:S.enough}; render(); },
+ buy(v){ S.enough = v==='1'; render(false); },
+ path(p){ S.path = p; go({own:'simcheck',second:'order',lifecell:'number'}[p]); },
+ hasOwn(){ S.way='delivery'; go('number'); },
+ haveSim(){ S.path='second'; S.way='delivery'; go('activate'); },
+ addCart(){ S.stage='cart'; S.hist=[]; render(); },
+ dropCart(){ S.stage='none'; S.hist=['home']; render(); },
+ ordered(){ S.stage='sim'; root('wait'); },
+ ready(){ S.stage='ready'; root('ready'); },
+ submit(){ S.stage='review'; root('status'); },
+ approve(){ S.stage='approved'; root('approved'); },
+ reject(){ S.stage='rejected'; root('rejected'); },
+ done(){ S.stage='active'; root('done'); },
+ call(){ $('#main').textContent = 'У застосунку тут відкриється дзвінок'; $('#main').disabled = true; },
+ go
+};
+document.addEventListener('click',e=>{
+ const b = e.target.closest('[data-act]'); if(!b || b.disabled) return;
+ const [a,x] = b.dataset.act.split(':'); ACT[a](x);
+});
+document.addEventListener('input',e=>{
+ const t = e.target;
+ if(t.id==='phone'){ const ok=phoneOk(t.value); if(ok) S[t.dataset.key]=t.value; $('#main').disabled=!ok; t.setAttribute('aria-invalid',!ok); $('#err').textContent = ok?'':'Після +380 має бути 9 цифр'; }
+ if(t.id==='code'){ $('#main').disabled = !/^\d{4}$/.test(t.value); }
+ if(t.name==='way'){ S.way=t.value; render(false); $('[name=way]:checked').focus(); }
+});
+document.addEventListener('keydown',e=>{ if(e.key==='Enter' && e.target.matches('.field input') && !$('#main').disabled) $('#main').click(); });
+function fit(){ $('#stage').style.zoom = innerWidth>860 && !matchMedia('(pointer:coarse) and (max-height:600px)').matches ? Math.max(.75,Math.min(1,(innerHeight-56)/844)) : 1; }
+addEventListener('resize',fit); fit();
+/* ?buy=0 відкриває стан «покупок замало» */
+if(new URLSearchParams(location.search).get('buy')==='0') S.enough = false; render(false);
+</script>
+<!-- редактор текстів: початок -->
+<style>
+t-t.can{cursor:text;border-radius:4px;box-shadow:0 0 0 1px transparent;transition:background .1s}
+t-t.can:hover,t-t.can:focus-visible{background:#dededa;box-shadow:0 0 0 3px #dededa;outline:0}
+.btn t-t.can:hover,.btn t-t.can:focus-visible{background:#6a6a66;box-shadow:0 0 0 3px #6a6a66}
+t-t.new{text-decoration:underline dotted;text-decoration-thickness:2px;text-underline-offset:4px}
+t-t.sel{box-shadow:0 0 0 3px #8a8a86!important;border-radius:4px}
+.wrap{gap:36px}.side{width:300px}
+.ed{align-self:flex-start;gap:18px;position:sticky;top:28px;max-height:calc(100vh - 56px);overflow-y:auto;padding:2px 4px 8px}
+.ed h2{font-size:16px;font-weight:650}
+.ed label,.nav label{font-size:13px;font-weight:600;color:var(--txt);display:block;margin-bottom:6px}
+.ed textarea,.nav select{width:100%;border:1.5px solid #a9a9a4;border-radius:10px;background:#fff;padding:9px 11px;font-family:inherit;color:inherit;font-size:15px;line-height:1.4;resize:vertical}
+.nav select{min-height:42px}
+.box{background:#f4f4f2;border:1px solid #d2d2ce;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:12px}
+.was{font-size:14px;color:var(--mut)}.tip{font-size:13px;color:var(--mut)}.warn{font-size:13px;font-weight:600;color:var(--ink);background:#dcdcd8;border-radius:8px;padding:8px 10px}
+.warn:empty{display:none}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.b2{border:1px solid #c6c6c2;background:none;border-radius:9px;min-height:38px;padding:0 12px;font-size:13px;font-weight:600;cursor:pointer}
+.b2:hover{background:#f4f4f2}.b2.pri{background:var(--btn);border-color:var(--btn);color:#fff}.b2:disabled{opacity:.45;cursor:not-allowed}
+.b2[aria-pressed=true]{background:var(--btn);border-color:var(--btn);color:#fff}
+.chk{display:flex!important;gap:8px;align-items:center;font-weight:400!important;margin:0!important}.chk input{width:18px;height:18px;margin:0;accent-color:#3a3a38}
+.log{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.log li{border-top:1px solid #cbcbc6;padding-top:10px;font-size:14px;line-height:1.4}
+.log s{color:var(--mut)}.log p{overflow-wrap:anywhere}.log .tip{margin-bottom:3px}
+.log button{border:0;background:none;padding:6px 12px 6px 0;font-size:13px;font-weight:600;color:var(--txt);cursor:pointer;text-decoration:underline}
+.agree{font-size:14px;color:var(--mut);margin:10px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:6px}
+#small{display:none}
+@media(max-width:1060px){.wrap{flex-wrap:wrap}.ed{position:static;max-height:none}}
+@media (max-width:600px), (pointer:coarse) and (max-height:600px){#small{display:block;position:fixed;inset:0;z-index:5;background:var(--app);padding:80px 24px;font-size:18px}}
+</style>
+<p id="small">Тексти зручно правити з комп’ютера. Відкрийте це посилання там.</p>
+<script>
+(()=>{
+const el=(h)=>{const d=document.createElement('div');d.innerHTML=h.trim();return d.firstElementChild};
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+/* усі екрани: [група, назва, екран, стан] */
+const P=[];const add=(g,n,scr,o={})=>P.push({g,n,scr,o:{path:'own',way:'delivery',stage:'none',...o}});
+const W={delivery:'доставка',shop:'магазин',esim:'eSIM'};
+add('До підключення','Головна','home');add('До підключення','Що входить у тариф','tariff');add('До підключення','Підтримка','help');add('До підключення','Вибір способу','situation');
+let g='Зі своїм номером';
+add(g,'Кроки, чи є SIM','simcheck');for(const w in W)add(g,'Де взяти SIM: '+W[w],'order',{way:w});
+add(g,'SIM у кошику','order',{stage:'cart'});add(g,'Сайт lifecell','site',{way:'esim'});
+for(const w in W)add(g,'Чекаємо на SIM: '+W[w],'wait',{way:w,stage:'sim'});
+add(g,'Який номер переносимо','number',{stage:'sim'});add(g,'Помилка в номері','number',{stage:'sim',err:1});add(g,'Підтвердження особи','identify',{stage:'sim'});add(g,'Перевірка заявки','review',{stage:'sim'});
+add(g,'Заявку надіслано: SIM','status',{stage:'review'});add(g,'Заявку надіслано: eSIM','status',{stage:'review',way:'esim'});add(g,'Заявку відхилено','rejected',{stage:'rejected'});
+add(g,'Заявку підтверджено: SIM','approved',{stage:'approved'});add(g,'Заявку підтверджено: eSIM','approved',{stage:'approved',way:'esim'});
+add(g,'Активація: SIM','ready',{stage:'ready'});add(g,'Активація: eSIM','ready',{stage:'ready',way:'esim'});add(g,'Готово','done',{stage:'active'});
+g='Другий номер';
+for(const w in W)add(g,'Де взяти SIM: '+W[w],'order',{way:w,path:'second'});
+add(g,'SIM у кошику','order',{stage:'cart',path:'second'});add(g,'Сайт lifecell','site',{way:'esim',path:'second'});
+for(const w in W)add(g,'Чекаємо на SIM: '+W[w],'wait',{way:w,stage:'sim',path:'second'});
+add(g,'Активація: SIM','activate',{stage:'sim',path:'second'});add(g,'Активація: eSIM','activate',{stage:'sim',path:'second',way:'esim'});
+add(g,'Номер Yezzz!','addnum',{stage:'sim',path:'second'});add(g,'Код із SMS','code',{stage:'sim',path:'second'});add(g,'Готово','done',{stage:'active',path:'second'});
+g='Уже в lifecell';
+add(g,'Номер','number',{path:'lifecell'});add(g,'Зміна тарифу','change',{path:'lifecell'});add(g,'Код із SMS','code',{path:'lifecell'});add(g,'Готово','done',{path:'lifecell',stage:'active'});
+g='Головна під час підключення';
+add(g,'SIM у кошику','home',{stage:'cart'});for(const w in W)add(g,'Чекаємо на SIM: '+W[w],'home',{stage:'sim',way:w});
+add(g,'Заявку перевіряємо','home',{stage:'review'});add(g,'Заявку підтверджено','home',{stage:'approved'});add(g,'Час активувати','home',{stage:'ready'});add(g,'Заявку відхилено','home',{stage:'rejected'});add(g,'Уже підключено','home',{stage:'active'});
+
+const ORIG=new WeakMap(), skip=s=>!/[а-яіїєґa-z]/i.test(s)&&!/₴/.test(s);
+/* обгортає кожен текст; абзац із виділенням лишається одним текстом */
+function units(root){
+ const out=[...root.querySelectorAll('t-t')];
+ const mk=(nodes,parent)=>{const t=document.createElement('t-t');parent.insertBefore(t,nodes[0]);nodes.forEach(n=>t.append(n));ORIG.set(t,{text:t.textContent.trim(),bold:[...t.querySelectorAll('b')].map(b=>b.textContent)});out.push(t)};
+ root.querySelectorAll('p,h1,h2').forEach(p=>{ if(p.closest('.proto')||p.querySelector('t-t,div,i')||!p.querySelector('b')||skip(p.textContent)) return; mk([...p.childNodes],p) });
+ const w=document.createTreeWalker(root,4),list=[];while(w.nextNode())list.push(w.currentNode);
+ list.forEach(n=>{const p=n.parentElement;if(!p||p.closest('t-t,.proto,svg')||skip(n.nodeValue))return;mk([n],p)});
+ return out;
+}
+/* де який текст трапляється */
+const WHERE=new Map(), keep=S;
+P.forEach((p,i)=>[true,false].forEach(e=>{
+ S={...S0(),...p.o,enough:e,scr:p.scr};const v=SCR[p.scr](),d=el('<div></div>');d.innerHTML=`<div><span>${v.bar}</span></div>${v.body}<div>${v.foot}</div>`+(p.o.err?'<p>Після +380 має бути 9 цифр</p>':'');
+ units(d).forEach(t=>{const k=ORIG.get(t).text;WHERE.has(k)||WHERE.set(k,new Set());WHERE.get(k).add(i)});
+}));
+S=keep;
+
+const KEY='yezzz-texts-fb4730e';let E=[];try{E=JSON.parse(localStorage.getItem(KEY))||[]}catch(e){}
+let saved=true;const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(E));saved=true}catch(e){saved=false}};
+let edit=true, old=false, cur=0, sel=null;
+const find=(was,scr)=>E.find(x=>x.was===was&&x.only===scr)||E.find(x=>x.was===was&&!x.only);
+const norm=s=>s.replace(/\s+/g,' ').trim().replace(/ ₴/g,'\u00a0₴').replace(/['ʼ]/g,'’');
+function put(t){
+ const o=ORIG.get(t),e=find(o.text,S.scr),text=e&&!old?e.now:o.text;
+ if(t.dataset.v!==text&&(t.dataset.v!==undefined||text!==o.text)){
+  const b=o.bold.find(x=>text.includes(x));t.textContent='';
+  if(b){const i=text.indexOf(b),s=document.createElement('b');s.textContent=b;t.append(text.slice(0,i),s,text.slice(i+b.length))}else t.textContent=text;
+  t.dataset.v=text;
+ }
+ t.classList.toggle('new',!!e&&!old&&e.now!==e.was);t.classList.toggle('can',edit);t.classList.toggle('sel',!!sel&&edit&&sel.was===o.text);
+ if(edit){t.tabIndex=0;t.setAttribute('role','button')}else{t.removeAttribute('tabindex');t.removeAttribute('role')}
+}
+const phone=$('.phone');
+const mo=new MutationObserver(()=>paint());
+function paint(){
+ mo.disconnect();
+ ['#bar','#body','#foot'].forEach(q=>units($(q)).forEach(put));
+ if(edit)phone.querySelectorAll('.btn:disabled').forEach(b=>{b.disabled=false;b.dataset.off=1});
+ else phone.querySelectorAll('[data-off]').forEach(b=>{b.disabled=true;delete b.dataset.off});
+ mo.observe(phone,{childList:true,subtree:true,characterData:true});
+}
+/* зайшли на екран клацанням: знаходимо його у списку */
+function locate(){const q=P.findIndex(p=>p.scr===S.scr&&p.o.stage===S.stage&&p.o.way===S.way&&p.o.path===S.path&&!p.o.err);const q2=P.findIndex(p=>p.scr===S.scr&&p.o.way===S.way&&p.o.path===S.path&&!p.o.err);const q3=P.findIndex(p=>p.scr===S.scr&&(p.o.path===S.path||S.scr==='home'));const i=[q,q2,q3,P.findIndex(p=>p.scr===S.scr)].find(x=>x>=0);if(i!==undefined)cur=i}
+function open(i){cur=(i+P.length)%P.length;const p=P[cur];S={...S0(),...p.o,enough:S.enough};delete S.err;root(p.scr);
+ if(p.o.err){const f=$('#phone');f.value='+380 00 555';f.dispatchEvent(new Event('input',{bubbles:true}))}
+ paint();side()}
+const label=i=>P[i].g+' / '+P[i].n;
+
+const left=$('.side');left.innerHTML=`<header><p class="name">Yezzz!</p><p class="sub">Тексти підключення</p></header>
+<section class="nav g10"><div><label for="scr">Екран <span id="n"></span></label><select id="scr">${[...new Set(P.map(p=>p.g))].map(g=>`<optgroup label="${g}">${P.map((p,i)=>p.g===g?`<option value="${i}">${p.n}</option>`:'').join('')}</optgroup>`).join('')}</select></div>
+<div class="row"><button class="b2" id="prev" type="button">‹ Попередній</button><button class="b2" id="next" type="button">Наступний ›</button></div></section>
+<section class="g10"><div class="row" role="group" aria-label="Режим"><button class="b2" id="mE" type="button">Правити тексти</button><button class="b2" id="mW" type="button">Клацати прототип</button></div>
+<div class="sw" role="group" aria-label="Покупки гостя"><span class="tip">Покупки гостя</span><button type="button" data-act="buy:1">Достатньо</button><button type="button" data-act="buy:0">Замало</button></div></section>
+<section class="note"><h2 class="lab">Головне питання гостя</h2><p class="job" style="font-size:17px">Чи тут вигідніше і чи не буде мороки?</p></section>
+<section class="note"><h2 class="lab">Домовленості</h2><ul class="agree"><li>[Дужки] лишаються: це змінні або непідтверджені дані.</li><li>Поруч із 0 ₴ завжди є умова і 200 ₴.</li><li>Перед замовленням, заявкою й активацією сказано про номер, перерву у зв’язку, гроші й роумінг.</li></ul></section>`;
+const right=el(`<aside class="side ed" aria-label="Правки"><section class="box" id="form"></section><section><div class="row" style="justify-content:space-between"><h2 id="cnt"></h2><button class="b2" id="cmp" type="button">Показати старі</button></div><ol class="log" id="log" style="margin-top:10px"></ol></section><section class="g10"><button class="b2 pri" id="copy" type="button" style="min-height:46px">Скопіювати зміни</button><p class="tip" id="msg" role="status"></p><textarea id="out" rows="8" readonly hidden aria-label="Список змін"></textarea></section></aside>`);
+$('.wrap').append(right);
+
+const br=s=>(s.match(/\[[^\]]*\]/g)||[]).sort().join(' ');
+function form(){
+ const f=$('#form');
+ if(!sel){f.innerHTML=`<h2>${edit?'Клацніть на текст у телефоні':'Зараз прототип працює як застосунок'}</h2><p class="tip">${edit?'Зміни видно одразу. Вони зберігаються в цьому браузері.':'Щоб правити, натисніть «Правити тексти».'}</p>`;return}
+ const e=find(sel.was,S.scr),others=[...(WHERE.get(sel.was)||[])],scr=new Set(others.map(i=>P[i].scr));
+ f.innerHTML=`<div><p class="tip">Було</p><p class="was">${esc(sel.was)}</p></div>
+ <div><label for="now">Стало</label><textarea id="now" rows="3">${esc(e?e.now:sel.was)}</textarea><p class="tip" id="len"></p></div>
+ <p class="warn" id="w1"></p><p class="warn" id="w2"></p>
+ <div><label for="note">Коментар, якщо потрібен</label><textarea id="note" rows="2">${esc(e?.note||'')}</textarea></div>
+ ${scr.size>1?`<p class="tip">Цей текст є на екранах: ${others.length}. Зміниться всюди.</p><label class="chk"><input type="checkbox" id="only"${e?.only?' checked':''}>Змінити лише на цьому екрані</label>`:''}
+ <div class="row"><button class="b2" id="undo" type="button">Повернути, як було</button><button class="b2 pri" id="ok" type="button">Готово</button></div>`;
+ const upd=()=>{
+  const now=norm($('#now').value),note=$('#note').value.trim(),only=$('#only')?.checked?S.scr:'';
+  E=E.filter(x=>x!==sel.e);
+  if((now&&now!==sel.was)||note){const x={was:sel.was,now:now||sel.was,note,only,at:sel.at,enough:sel.enough};const same=E.findIndex(y=>y.was===x.was&&(y.only||'')===only);if(same>=0)E.splice(same,1);E.splice(sel.i,0,x);sel.e=x}else sel.e=null;
+  save();paint();list();hints(now)};
+ const hints=now=>{
+  $('#len').textContent=`Знаків: було ${sel.was.length}, стало ${now.length}`;
+  $('#w1').textContent=!now?'Порожній текст не збережеться. Щоб прибрати його зовсім, напишіть це в коментарі.':br(now)!==br(sel.was)?`Змінилися [дужки]. Було: ${br(sel.was)||'без дужок'}`:'';
+  const b=$('#body');$('#w2').textContent=b.scrollHeight-b.clientHeight>sel.over+1&&now!==sel.was?'Текст довший, ніж уміщає екран: з’явилася прокрутка.':''};
+ sel.e=e||null;sel.i=e?E.indexOf(e):E.length;
+ ['now','note'].forEach(q=>$('#'+q).addEventListener('input',upd));$('#only')?.addEventListener('change',upd);
+ $('#now').addEventListener('keydown',k=>{if(k.key==='Enter'){k.preventDefault();done()}});
+ $('#undo').onclick=()=>{E=E.filter(x=>x!==sel.e);save();done()};$('#ok').onclick=done;
+ hints(norm($('#now').value));
+}
+function done(){sel=null;paint();side()}
+function list(){
+ $('#cnt').textContent='Зміни: '+E.length;$('#copy').disabled=$('#cmp').disabled=!E.length;$('#cmp').textContent=old?'Показати нові':'Показати старі';
+ $('#log').innerHTML=E.map((x,i)=>`<li><p class="tip">${esc(label(x.at))}${x.only?' (лише тут)':''}</p>${x.now===x.was?`<p>${esc(x.was)}</p>`:`<p><s>${esc(x.was)}</s></p><p>${esc(x.now)}</p>`}${x.note?`<p class="tip">Коментар: ${esc(x.note)}</p>`:''}<button type="button" data-go="${i}">Відкрити</button><button type="button" data-del="${i}">Скасувати</button></li>`).join('');
+ $('#msg').textContent=saved?'':'Браузер не зберігає зміни. Скопіюйте їх, перш ніж закрити сторінку.';$('#out').hidden=true;
+}
+function side(){
+ $('#scr').value=cur;$('#n').textContent=`${cur+1} з ${P.length}`;$('#mE').setAttribute('aria-pressed',edit);$('#mW').setAttribute('aria-pressed',!edit);
+ document.querySelectorAll('[data-act^=buy]').forEach(e=>e.setAttribute('aria-pressed',S.enough===(e.dataset.act==='buy:1')));
+ form();list();
+}
+function pickText(t){ if(old){old=false;paint()} const o=ORIG.get(t),b=$('#body');const e=find(o.text,S.scr);
+ sel={was:o.text,at:e?e.at:cur,enough:e?e.enough:S.enough,over:Math.max(0,b.scrollHeight-b.clientHeight)};paint();side();const n=$('#now');n.focus();n.select()}
+window.addEventListener('click',e=>{
+ if(!phone.contains(e.target))return;
+ if(!edit){setTimeout(()=>{sel=null;locate();paint();side()});return}
+ e.preventDefault();e.stopPropagation();const t=e.target.closest('t-t')||e.target.closest('button,label,p,h1,h2')?.querySelector('t-t');if(t)pickText(t);
+},true);
+phone.addEventListener('keydown',e=>{if(edit&&e.target.matches('t-t')&&(e.key==='Enter'||e.key===' ')){e.preventDefault();e.stopPropagation();pickText(e.target)}},true);
+left.addEventListener('click',e=>{if(e.target.closest('[data-act^=buy]'))setTimeout(()=>{sel=null;if(P[cur].o.err)open(cur);paint();side()})});
+$('#scr').onchange=e=>{sel=null;open(+e.target.value)};$('#prev').onclick=()=>{sel=null;open(cur-1)};$('#next').onclick=()=>{sel=null;open(cur+1)};
+const mode=v=>{edit=v;sel=null;paint();side()};$('#mE').onclick=()=>mode(true);$('#mW').onclick=()=>mode(false);
+$('#cmp').onclick=()=>{old=!old;sel=null;paint();side()};
+$('#log').onclick=e=>{const b=e.target.closest('button');if(!b)return;const x=E[b.dataset.go??b.dataset.del];
+ if(b.dataset.del){E=E.filter(y=>y!==x);sel=null;save();paint();side();return}
+ sel=null;S.enough=x.enough;open(x.at);const t=[...phone.querySelectorAll('t-t')].find(t=>ORIG.get(t).text===x.was);if(t){t.scrollIntoView({block:'center'});pickText(t)}};
+const report=()=>`Правки текстів Yezzz!\nВерсія прототипу: fb4730e\nДата: ${new Date().toLocaleString('uk-UA')}\nЗмін: ${E.length}\n\n`+E.map((x,i)=>`${i+1}. ${label(x.at)}\nДе: ${x.only?'лише на цьому екрані':'всюди, де є цей текст'}\nБуло: ${x.was}\nСтало: ${x.now===x.was?'(без змін)':x.now}${x.note?'\nКоментар: '+x.note.replace(/\s*\n\s*/g,' '):''}`).join('\n\n')+'\n';
+$('#copy').onclick=async()=>{const s=report();let ok=false;try{await navigator.clipboard.writeText(s);ok=true}catch(e){}
+ const o=$('#out');o.value=s;o.hidden=false;if(!ok){o.select();try{ok=document.execCommand('copy')}catch(e){}}
+ $('#msg').textContent=ok?'Скопійовано. Вставте в повідомлення й надішліть.':'Виділіть текст нижче й скопіюйте вручну.'};
+window.TX={P,WHERE,open,report,get E(){return E}};
+document.title='Yezzz! тексти підключення';
+open(0);
+})();
+</script>
+<!-- редактор текстів: кінець -->
+</body>
+</html>
