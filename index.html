@@ -210,10 +210,10 @@ const priceCard = `<section class="card calm" aria-label="Умови тариф�
  <p class="m" style="margin-bottom:8px;font-size:14px">Кожні 30 днів</p>
  <div class="price"><div><b>0 ₴</b><span>якщо купили на суму від [3000 ₴]</span></div><div><b>200 ₴</b><span>якщо купили на меншу суму</span></div></div>
  <p class="first">Фіксуємо ці умови на 6 місяців</p></section>`;
-const money = () => (S.enough?'<p>Перші 30 днів: 0 ₴, ви вже купили на [3200 ₴]</p>':'<p>Перші 30 днів: 200 ₴. Або купіть ще на [755 ₴], і буде 0 ₴</p>')+'<p>Далі: 0 ₴ за покупки від [3000 ₴], інакше 200 ₴</p><p>Спишемо: [коли і звідки]</p>';
-const facts = (num,con,extra='') => `<dl class="facts" aria-label="Що зміниться">
+const money = () => (S.enough?'<p>Перші 30 днів: 0 ₴, ви вже купили на [3200 ₴]</p>':'<p>Перші 30 днів: 200 ₴. Або купіть ще на [755 ₴], і буде 0 ₴</p>')+'<p>Далі: 0 ₴ за покупки від [3000 ₴], інакше 200 ₴</p><p>Гроші спишемо завтра</p>';
+const facts = (num,con,extra='',roaming='Немає') => `<dl class="facts" aria-label="Що зміниться">
  <div><dt>Номер</dt><dd>${num}</dd></div><div><dt>Зв’язок</dt><dd>${con}</dd></div>
- <div><dt>Гроші</dt><dd>${extra}${money()}</dd></div><div><dt>Роумінг</dt><dd>Немає</dd></div></dl>`;
+ <div><dt>Гроші</dt><dd>${extra}${money()}</dd></div><div><dt>Роумінг</dt><dd>${roaming}</dd></div></dl>`;
 const help = '<p class="m">Питання? Контактний центр: 0 800 20 20 50</p>';
 const phoneOk = v => /^380\d{9}$/.test(v.replace(/\D/g,''));
 const fmt = v => { const d=v.replace(/\D/g,''); return ['+'+d.slice(0,3),d.slice(3,5),d.slice(5,8),d.slice(8,10),d.slice(10)].join('\u00a0'); };
@@ -246,7 +246,7 @@ const SCR = {
    body:h1(st[0])+`<p class="m">${st[1]}</p>`+stateCard()+priceCard, foot:btn(st[2],st[3]),
    r:[1,2]};
   return {bar:'Yezzz!',
-   body:`<div class="g4">${h1(S.enough?'Зв’язок за покупки, які ви й так робите':'Зв’язок за покупки в «Сільпо»')}<p class="m" style="font-size:14px">Мобільний зв’язок від «Сільпо» в мережі lifecell</p></div>`
+   body:`<div class="g4">${h1(S.enough?'Купуєте в «Сільпо» – маєте зв’язок':'Зв’язок за покупки в «Сільпо»')}<p class="m" style="font-size:14px">Мобільний зв’язок від «Сільпо» в мережі lifecell</p></div>`
    +stateCard()+priceCard+`<section class="card">${allow}<div class="more">${link('Що входить у тариф','go:tariff')}</div></section>`
    +`<section class="card sec"><i class="ic">${svg(ICON.two)}</i><div class="g4"><h2>Не хочете міняти оператора?</h2><p class="m" style="font-size:14px">Візьміть Yezzz! другим номером: запасний інтернет, номер для дитини, батьків чи гаджета. Нинішній номер лишається.</p></div></section>`
    +`<section class="card sec"><i class="ic">${svg(ICON.move)}</i><div class="g4"><h2>Хочете перейти?</h2><p class="m" style="font-size:14px">Свій номер можна забрати із собою.</p></div></section>`
@@ -301,7 +301,7 @@ const SCR = {
   body:prog(2,3)+h1('Підтвердьте, що номер ваш')+'<p class="m">Так ніхто не перенесе його без вас.</p><div class="g10">'+pick('bank','BankID','Через застосунок вашого банку','go:review')+pick('key','КЕП','Кваліфікований електронний підпис','go:review')+'</div>',
   foot:'<p class="m">Далі ви перевірите заявку перед надсиланням.</p>', r:[]}; },
  review(){ return {bar:'Заявка',
-  body:prog(3,3)+h1('Перевірте заявку')+`<p class="m">Заявник: [ім’я з BankID або КЕП]</p>`+facts(`Лишиться ваш: ${fmt(S.phone)}`,'Перерва кілька хвилин під час перенесення')
+  body:prog(3,3)+h1('Перевірте заявку')+`<p class="m">Заявник: [ім’я з BankID або КЕП]</p>`+facts(`Лишиться ваш: ${fmt(S.phone)}`,'Перерва кілька хвилин під час перенесення','','Поки немає')
   +'<section class="card fill g4"><h2>Не активуйте SIM до підтвердження</h2><p style="font-size:14px">Відповідь: [до 3 робочих днів]. Надішлемо ${NOTE}.</p></section>',
   foot:btn('Надіслати заявку','submit'), r:[1,3]}; },
  status(){ return {bar:'Статус заявки', home:1,
