@@ -468,7 +468,11 @@ P.forEach((p,i)=>[true,false].forEach(e=>{
 S=keep;
 P.forEach((p,i)=>p.buy=html[2*i]!==html[2*i+1]);
 
-const KEY='yezzz-texts-fb4730e';let E=[];try{E=JSON.parse(localStorage.getItem(KEY))||[]}catch(e){}
+/* правки не залежать від версії прототипу: екран шукаємо за назвою, а не за номером */
+const KEY='yezzz-texts', label=i=>P[i].g+' / '+P[i].n;let E=[];
+try{const k=localStorage.getItem(KEY)!==null?KEY:Object.keys(localStorage).find(k=>/^yezzz-texts-/.test(k));E=JSON.parse(localStorage.getItem(k))||[]}catch(e){}
+E.forEach(x=>{if(!x.lab)x.lab=label(Math.min(x.at,P.length-1));const i=P.findIndex((p,i)=>label(i)===x.lab),w=[...(WHERE.get(x.was)||[])];x.at=i>=0?i:w.length?w[0]:0});
+const fate=x=>WHERE.has(x.was)?'':x.now!==x.was&&WHERE.has(x.now)?'Уже в прототипі':'Цей текст у прототипі змінився або зник. Правку збережено';
 let saved=true;const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(E));saved=true}catch(e){saved=false}sync.touch()};
 /* автоматичний запис у таблицю. Адреса береться з посилання: …/texts/#k=адреса */
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
@@ -479,7 +483,7 @@ const sync={url:'',sent:'',busy:false,bad:false,timer:0,state:'',
   this.id=ls('yezzz-id')||Math.random().toString(36).slice(2,12).padEnd(8,'0');ls('yezzz-id',this.id);
   this.sent=ls('yezzz-sent')||'';
   if(this.body()!==this.sent&&(E.length||this.sent))this.plan(500);else this.show(E.length?'Усі правки збережено в таблиці':'Правки зберігатимуться самі')},
- body(){return JSON.stringify({id:this.id,version:'fb4730e',edits:E.map(x=>({at:label(x.at),where:x.only?`лише тут (${x.only})`:'усюди',was:x.was,now:x.now,note:x.note||''}))})},
+ body(){return JSON.stringify({id:this.id,version:'fb4730e',edits:E.map(x=>({at:x.lab,where:x.only?`лише тут (${x.only})`:'усюди',was:x.was,now:x.now,note:x.note||''}))})},
  touch(){if(this.url)this.plan(4000)},
  plan(ms){clearTimeout(this.timer);if(this.body()===this.sent&&!this.busy){this.show('Усі правки збережено в таблиці');return}this.show('Зберігаю…');this.timer=setTimeout(()=>this.push(),ms)},
  async push(){if(this.busy)return;this.busy=true;const b=this.body();let ok=false;const c=new AbortController(),t=setTimeout(()=>c.abort(),25000);
@@ -517,7 +521,6 @@ function locate(){const q=P.findIndex(p=>p.scr===S.scr&&p.o.stage===S.stage&&p.o
 function open(i){cur=(i+P.length)%P.length;const p=P[cur];S={...S0(),...p.o,enough:S.enough};delete S.err;root(p.scr);
  if(p.o.err){const f=$('#phone');f.value='+380 00 555';f.dispatchEvent(new Event('input',{bubbles:true}))}
  paint();side()}
-const label=i=>P[i].g+' / '+P[i].n;
 
 const left=$('.side');left.innerHTML=`<header><p class="name">Yezzz!</p><p class="sub">Тексти підключення</p></header>
 <section class="nav g10"><div><label for="scr">Екран <span id="n"></span></label><select id="scr">${[...new Set(P.map(p=>p.g))].map(g=>`<optgroup label="${g}">${P.map((p,i)=>p.g===g?`<option value="${i}">${p.n}</option>`:'').join('')}</optgroup>`).join('')}</select></div>
@@ -542,7 +545,7 @@ function form(){
  const upd=()=>{
   const now=norm($('#now').value),note=$('#note').value.trim(),only=$('#only')?.checked?S.scr:'';
   E=E.filter(x=>x!==sel.e);
-  if((now&&now!==sel.was)||note){const x={was:sel.was,now:now||sel.was,note,only,at:sel.at,enough:sel.enough};const same=E.findIndex(y=>y.was===x.was&&(y.only||'')===only);if(same>=0)E.splice(same,1);E.splice(sel.i,0,x);sel.e=x}else sel.e=null;
+  if((now&&now!==sel.was)||note){const x={was:sel.was,now:now||sel.was,note,only,at:sel.at,lab:label(sel.at),enough:sel.enough};const same=E.findIndex(y=>y.was===x.was&&(y.only||'')===only);if(same>=0)E.splice(same,1);E.splice(sel.i,0,x);sel.e=x}else sel.e=null;
   save();paint();list();hints(now)};
  const hints=now=>{
   $('#len').textContent=`Знаків: було ${sel.was.length}, стало ${now.length}`;
@@ -557,7 +560,7 @@ function form(){
 function done(){sel=null;paint();side()}
 function list(){
  $('#cnt').textContent='Зміни: '+E.length;$('#sync').hidden=!sync.url;$('#copy').hidden=!!sync.url&&!sync.bad;$('#sync').textContent=sync.state;$('#copy').disabled=$('#cmp').disabled=!E.length;$('#cmp').textContent=old?'Показати нові':'Показати старі';
- $('#log').innerHTML=E.map((x,i)=>`<li><p class="tip">${esc(label(x.at))}${x.only?' (лише тут)':''}</p>${x.now===x.was?`<p>${esc(x.was)}</p>`:`<p><s>${esc(x.was)}</s></p><p>${esc(x.now)}</p>`}${x.note?`<p class="tip">Коментар: ${esc(x.note)}</p>`:''}<button type="button" data-go="${i}">Відкрити</button><button type="button" data-del="${i}">Скасувати</button></li>`).join('');
+ $('#log').innerHTML=E.map((x,i)=>`<li><p class="tip">${esc(x.lab)}${x.only?' (лише тут)':''}</p>${x.now===x.was?`<p>${esc(x.was)}</p>`:`<p><s>${esc(x.was)}</s></p><p>${esc(x.now)}</p>`}${x.note?`<p class="tip">Коментар: ${esc(x.note)}</p>`:''}${fate(x)?`<p class="tip"><b>${fate(x)}</b></p>`:`<button type="button" data-go="${i}">Відкрити</button>`}<button type="button" data-del="${i}">Скасувати</button></li>`).join('');
  $('#msg').textContent=saved?'':'Браузер не зберігає зміни. Скопіюйте їх, перш ніж закрити сторінку.';$('#out').hidden=true;
 }
 function side(){
@@ -580,7 +583,7 @@ $('#cmp').onclick=()=>{old=!old;sel=null;paint();side()};
 $('#log').onclick=e=>{const b=e.target.closest('button');if(!b)return;const x=E[b.dataset.go??b.dataset.del];
  if(b.dataset.del){E=E.filter(y=>y!==x);sel=null;save();paint();side();return}
  sel=null;S.enough=x.enough;open(x.at);const t=[...phone.querySelectorAll('t-t')].find(t=>ORIG.get(t).text===x.was);if(t){t.scrollIntoView({block:'center'});pickText(t)}};
-const report=()=>`Правки текстів Yezzz!\nВерсія прототипу: fb4730e\nДата: ${new Date().toLocaleString('uk-UA')}\nЗмін: ${E.length}\n\n`+E.map((x,i)=>`${i+1}. ${label(x.at)}\nДе: ${x.only?'лише на цьому екрані':'всюди, де є цей текст'}\nБуло: ${x.was}\nСтало: ${x.now===x.was?'(без змін)':x.now}${x.note?'\nКоментар: '+x.note.replace(/\s*\n\s*/g,' '):''}`).join('\n\n')+'\n';
+const report=()=>`Правки текстів Yezzz!\nВерсія прототипу: fb4730e\nДата: ${new Date().toLocaleString('uk-UA')}\nЗмін: ${E.length}\n\n`+E.map((x,i)=>`${i+1}. ${x.lab}\nДе: ${x.only?'лише на цьому екрані':'всюди, де є цей текст'}\nБуло: ${x.was}\nСтало: ${x.now===x.was?'(без змін)':x.now}${x.note?'\nКоментар: '+x.note.replace(/\s*\n\s*/g,' '):''}`).join('\n\n')+'\n';
 $('#copy').onclick=async()=>{const s=report();let ok=false;try{await navigator.clipboard.writeText(s);ok=true}catch(e){}
  const o=$('#out');o.value=s;o.hidden=false;if(!ok){o.select();try{ok=document.execCommand('copy')}catch(e){}}
  $('#msg').textContent=ok?'Скопійовано. Вставте в повідомлення й надішліть.':'Виділіть текст нижче й скопіюйте вручну.'};
@@ -589,6 +592,7 @@ addEventListener('visibilitychange',()=>{if(document.hidden)sync.leave()});
 window.TX={sync,P,WHERE,open,report,get E(){return E}};
 document.title='Yezzz! тексти підключення';
 sync.start();open(0);
+TX.missing=Object.keys(SCR).filter(k=>!P.some(p=>p.scr===k));
 })();
 </script>
 <!-- редактор текстів: кінець -->
