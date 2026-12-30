@@ -541,7 +541,7 @@ function list(){
  $('#msg').textContent=saved?'':'Браузер не зберігає зміни. Скопіюйте їх, перш ніж закрити сторінку.';$('#out').hidden=true;
 }
 function side(){
- $('#scr').value=cur;$('#n').textContent=`${cur+1} з ${P.length}`;$('#tog').setAttribute('aria-checked',edit);['#form','#chg','#exp','#agree'].forEach(q=>$(q).hidden=!edit);$('#buy').classList.toggle('off',!P[cur].buy);
+ $('#scr').value=cur;$('#n').textContent=`${cur+1} з ${P.length}`;$('#tog').setAttribute('aria-checked',edit);['#form','#chg','#exp'].forEach(q=>$(q).hidden=!edit);$('#buy').classList.toggle('off',!P[cur].buy);
  document.querySelectorAll('[data-act^=buy]').forEach(e=>e.setAttribute('aria-pressed',S.enough===(e.dataset.act==='buy:1')));
  form();list();
 }
